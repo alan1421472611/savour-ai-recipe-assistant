@@ -5,6 +5,7 @@ import streamlit as st
 from openai import OpenAI
 
 from recipe_logic import (
+    COURSES,
     RECIPES,
     llm_enabled,
     groq_generation_enabled,
@@ -16,8 +17,7 @@ from recipe_logic import (
 
 DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"
 DEPRECATED_GROQ_MODELS = {"llama-3.3-70b-versatile", "llama-3.1-8b-instant"}
-COURSES = ("Starter", "Main", "Dessert")
-COURSE_KEYS = {"Starter": "starter", "Main": "main", "Dessert": "dessert"}
+COURSE_KEYS = {course: course.casefold() for course in COURSES}
 
 st.set_page_config(page_title="Savour AI | Recipe Intelligence", page_icon="🍋", layout="wide")
 
