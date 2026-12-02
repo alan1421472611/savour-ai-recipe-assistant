@@ -13,7 +13,7 @@ The previous version had a working demonstration flow, but several correctness a
 
 **Change:** Parse course labels with word boundaries and support colon-, dash-, and suffix-labelled phrases. Commas inside a dish phrase are retained.
 
-**Coverage:** Inline labels, colon labels, dash labels, comma-containing phrases, partial course labels, and substring false positives are covered by regression tests.
+**Coverage:** Inline labels, colon labels, dash labels, comma-containing phrases, partial course labels, and substring false positives are covered by regression tests. A shared 13-query golden set now reports Accuracy@1, Hit Rate@3, and MRR@3 in CI.
 
 ### 2. Cross-course evidence leakage
 **Finding:** Retrieval selected the global BM25 top-k first, then filtered by course. If the selected pool had no item in the requested course, the old code fell back to unrelated recipes. This could put a main dish under Starter or Dessert.
@@ -94,7 +94,7 @@ The latest completed full quality run before this report:
 - pip-audit reported no known vulnerabilities
 - GitHub Actions upgraded to Node 24-compatible checkout/setup-python releases
 
-The expanded 13-query golden set checks expected top results across Starter, Main, and Dessert. It is a small regression set, not a statistically representative retrieval benchmark.
+The expanded 13-query golden set checks expected top results across Starter, Main, and Dessert. CI runs retrieval_eval.py and reports Accuracy@1, Hit Rate@3, and MRR@3. It is a small regression set, not a statistically representative retrieval benchmark.
 
 ## Remaining gaps and recommended next work
 
