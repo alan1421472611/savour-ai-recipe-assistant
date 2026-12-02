@@ -185,11 +185,11 @@ with tab1:
                 generated = None
                 generation_error = None
                 api_key = get_secret("GROQ_API_KEY")
-                model = get_secret("GROQ_MODEL", DEFAULT_GROQ_MODEL)
                 llm_configured = llm_enabled(api_key)
-                if model in DEPRECATED_GROQ_MODELS:
-                    model = DEFAULT_GROQ_MODEL
-                if llm_configured and result["total_sources"]:
+                public_demo_opt_in = get_secret("GROQ_PUBLIC_DEMO_ENABLED", "false")
+                generation_enabled = groq_generation_enabled(api_key, public_demo_opt_in)
+                model = get_groq_model()
+                if generation_enabled and result["total_sources"]:
                     try:
                         generated = generate_grounded_menu(
                             prompt,
