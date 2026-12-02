@@ -109,6 +109,7 @@ The expanded 13-query golden set checks expected top results across Starter, Mai
 | P1 | No large-scale retrieval evaluation | 13 curated examples cannot establish general precision or recall | Build a held-out labelled query set and report Recall@k, Precision@k, MRR, and latency |
 | P1 | Imported data needs course metadata quality checks | Incorrect labels contaminate course-specific retrieval | Add ingestion validation, duplicate detection, missing-field checks, and human-reviewed course labels |
 | P2 | No browser/mobile visual test | AppTest verifies logic and form flow, not visual layout across devices | Manually inspect desktop and mobile layouts after deployment |
+| P2 | No dependency lockfile | requirements.txt uses version ranges, so future installs may resolve different dependency versions | Generate and commit a reproducible lock/constraints file, then update it through Dependabot |
 | P2 | No nutrition/allergen verification | Recipe text cannot safely substantiate dietary or medical claims | Keep disclaimers; integrate a trusted validated nutrition/allergen source only if the product scope requires it |
 | P2 | English-only tokenization | Non-English prompts are not meaningfully tokenized | Add multilingual parsing and retrieval tests before advertising multilingual support |
 | P2 | No persistent user history or saved menus | Each session is transient | Add storage only if user accounts and privacy requirements are defined |
