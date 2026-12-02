@@ -1,0 +1,20 @@
+# Security Policy
+
+## Supported version
+
+Security fixes are applied to the latest code on the default branch.
+
+## Reporting a vulnerability
+
+Please do not publish API keys, credentials, private user data, or an exploitable vulnerability in a public issue. Use GitHub's private vulnerability reporting feature for this repository if it is enabled. Otherwise, contact the repository maintainer privately through GitHub.
+
+## Secret handling
+
+- Store GROQ_API_KEY in Streamlit Community Cloud App Settings → Secrets or in a local .streamlit/secrets.toml file that is excluded from Git.
+- Never commit secrets, paste them into issue reports, or include them in screenshots.
+- If a key may have been exposed, revoke it at the provider and create a replacement.
+- The app intentionally does not display raw provider exceptions or API credentials.
+
+## Scope and safety
+
+This project is a recipe-retrieval portfolio demo. It does not authenticate users, store personal profiles, verify allergens, calculate nutrition, or provide medical dietary advice.
