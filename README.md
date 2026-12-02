@@ -73,6 +73,8 @@ The GitHub Actions quality workflow runs:
 
 Dependabot checks Python dependencies and GitHub Actions weekly.
 
+See AUDIT_REPORT.md for the deep technical review and prioritized remaining gaps, and ACCEPTANCE_REPORT.md for verified checks and manual deployment acceptance steps.
+
 ## Acceptance checklist
 - [ ] App loads from the deployed Streamlit URL.
 - [ ] Blank, too-short, overlong, and non-English-only prompts receive clear validation feedback.
