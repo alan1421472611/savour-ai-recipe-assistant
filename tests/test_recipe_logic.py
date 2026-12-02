@@ -191,6 +191,11 @@ class RecipeLogicTests(unittest.TestCase):
         self.assertFalse(validate_generated_menu(payload, results)[0])
         payload["starter"]["source_id"] = "S999"
         self.assertFalse(validate_generated_menu(payload, results)[0])
+        payload["starter"]["source_id"] = ["M1"]
+        self.assertFalse(validate_generated_menu(payload, results)[0])
+        payload["starter"]["source_id"] = "M1"
+        payload["starter"]["unexpected"] = "extra"
+        self.assertFalse(validate_generated_menu(payload, results)[0])
 
     def test_generated_menu_rejects_wrong_title_for_valid_source(self):
         results = retrieve_menu(
