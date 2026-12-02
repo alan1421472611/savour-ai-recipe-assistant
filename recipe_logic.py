@@ -314,9 +314,11 @@ def validate_generated_menu(payload, course_results):
         if not allowed:
             if source_id not in (None, ""):
                 return False, f"The {course} output cited a source although no evidence exists."
+            if any(str(block.get(field, "")).strip() for field in ("dish", "summary", "why_it_matches")):
+                return False, f"The {course} output invented a dish without recipe evidence."
             continue
 
-        if source_id not in allowed:
+        if not isinstance(source_id, str) or source_id not in allowed:
             return False, f"The {course} output cited an unknown or cross-course source."
 
         source = allowed[source_id]
@@ -367,3 +369,9 @@ def menu_response_format():
             },
         },
     }
+
+
+def groq_generation_enabled(api_key, public_demo_opt_in):
+    """Require both a private API key and an explicit opt-in for public LLM usage."""
+    enabled_value = str(public_demo_opt_in or "").strip().casefold()
+    return llm_enabled(api_key) and enabled_value in {"true", "1", "yes"}
