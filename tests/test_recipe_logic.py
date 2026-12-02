@@ -2,6 +2,8 @@ import unittest
 
 from recipe_logic import (
     COURSES,
+    RECIPES,
+    menu_response_format,
     STOPWORDS,
     tokens,
     validate_prompt,
@@ -188,6 +190,26 @@ class RecipeLogicTests(unittest.TestCase):
             bm25_search("chicken", top_k=0)
         with self.assertRaises(ValueError):
             retrieve_menu("chicken soup with carrots", candidates_per_course=-1)
+
+    def test_recipe_corpus_has_unique_titles_and_explicit_courses(self):
+        titles = [item["title"] for item in RECIPES]
+        self.assertEqual(len(titles), len(set(titles)))
+        self.assertTrue(all(item.get("course") in COURSES for item in RECIPES))
+        self.assertTrue(all(item.get("ingredients") and item.get("steps") for item in RECIPES))
+
+    def test_menu_response_schema_is_strict_and_course_complete(self):
+        response_format = menu_response_format()
+        schema = response_format["json_schema"]
+        self.assertEqual(response_format["type"], "json_schema")
+        self.assertTrue(schema["strict"])
+        self.assertEqual(schema["schema"]["required"], ["starter", "main", "dessert"])
+        for key in ("starter", "main", "dessert"):
+            course_schema = schema["schema"]["properties"][key]
+            self.assertFalse(course_schema["additionalProperties"])
+            self.assertEqual(
+                course_schema["required"],
+                ["source_id", "dish", "summary", "why_it_matches"],
+            )
 
     def test_missing_api_key_disables_optional_generation(self):
         self.assertFalse(llm_enabled(None))
