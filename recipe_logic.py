@@ -7,6 +7,7 @@ import math
 import re
 import time
 from collections import Counter
+from functools import lru_cache
 
 COURSES = ("Starter", "Main", "Dessert")
 
@@ -144,8 +145,39 @@ def _validate_top_k(top_k):
     if isinstance(top_k, bool) or not isinstance(top_k, int) or top_k < 1:
         raise ValueError("top_k must be a positive integer.")
 
+@lru_cache(maxsize=4)
+def _build_bm25_index(course):
+    """Build immutable-per-process BM25 statistics once per corpus/course."""
+    if course is not None and course not in COURSES:
+        raise ValueError(f"course must be one of {COURSES}.")
+    corpus = tuple(
+        recipe for recipe in RECIPES
+        if course is None or classify_recipe(recipe) == course
+    )
+    frequencies = tuple(
+        Counter(tokens(item["title"] + " " + item["ingredients"] + " " + item["steps"]))
+        for item in corpus
+    )
+    n_docs = len(corpus)
+    avgdl = (
+        sum(sum(freq.values()) for freq in frequencies) / n_docs
+        if n_docs else 0.0
+    )
+    document_frequency = Counter(
+        term for freq in frequencies for term in freq
+    )
+    return corpus, frequencies, avgdl, document_frequency
+
+def clear_bm25_index_cache():
+    """Clear cached corpus statistics after replacing the in-memory recipe corpus."""
+    _build_bm25_index.cache_clear()
+
+def bm25_index_cache_info():
+    """Expose cache counters for diagnostics and deterministic tests."""
+    return _build_bm25_index.cache_info()
+
 def bm25_search(query, top_k=12, course=None):
-    """BM25 over the full corpus or a strictly filtered course-specific corpus."""
+    """BM25 over the full corpus or a strictly filtered, cached course corpus."""
     _validate_top_k(top_k)
     if course is not None and course not in COURSES:
         raise ValueError(f"course must be one of {COURSES}.")
@@ -153,29 +185,19 @@ def bm25_search(query, top_k=12, course=None):
     if not query_terms:
         return []
 
-    corpus = [
-        recipe for recipe in RECIPES
-        if course is None or classify_recipe(recipe) == course
-    ]
+    corpus, frequencies, avgdl, document_frequency = _build_bm25_index(course)
     if not corpus:
         return []
 
-    documents = [
-        tokens(item["title"] + " " + item["ingredients"] + " " + item["steps"])
-        for item in corpus
-    ]
-    n_docs = len(documents)
-    avgdl = sum(len(doc) for doc in documents) / max(n_docs, 1)
-    document_frequency = Counter(term for doc in documents for term in set(doc))
+    n_docs = len(corpus)
     scored = []
     k1, b = 1.5, 0.75
 
-    for recipe, document in zip(corpus, documents):
-        frequencies = Counter(document)
-        doc_len = len(document)
+    for recipe, term_frequencies in zip(corpus, frequencies):
+        doc_len = sum(term_frequencies.values())
         score = 0.0
         for term in query_terms:
-            term_frequency = frequencies[term]
+            term_frequency = term_frequencies[term]
             if not term_frequency:
                 continue
             df = document_frequency[term]
@@ -191,7 +213,6 @@ def bm25_search(query, top_k=12, course=None):
 
     scored.sort(key=lambda item: item["bm25_score"], reverse=True)
     return scored[:top_k]
-
 def hybrid_rerank(query, candidates, course, top_k=3):
     """Rerank only eligible course evidence using transparent lexical features."""
     _validate_top_k(top_k)
