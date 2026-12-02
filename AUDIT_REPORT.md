@@ -102,6 +102,7 @@ The expanded 13-query golden set checks expected top results across Starter, Mai
 |---|---|---|---|
 | P0 | Full 165,045-row dataset is absent from this repository | Current public demo is only 16 curated records | Locate the original dataset, confirm licence/redistribution rights, define a repeatable ingestion pipeline |
 | P0 | Live Streamlit deployment not re-verified after latest commits | CI cannot prove Community Cloud has deployed or rendered the latest commit | Refresh the app and inspect Community Cloud logs and browser behaviour |
+| P1 | Main branch is not protected | CI runs, but a failing change can still be pushed directly to main without a required status check | Enable a GitHub branch ruleset requiring the Quality checks workflow before merge |
 | P0 | Real Groq call not tested | No live key was supplied and public generation is disabled by default | Configure a private key and explicit opt-in, then test one request and revoke/rotate any exposed key |
 | P1 | No global auth or global rate limiter | Enabling public LLM generation exposes the configured quota to visitors | Keep generation disabled or add authentication and a shared rate-limit/budget service |
 | P1 | No neural semantic reranker or embedding retrieval | Current ranking is lexical and may miss semantic matches | Benchmark BM25 against embeddings and a cross-encoder on labelled recipe queries before choosing a more complex stack |
