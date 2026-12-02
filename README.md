@@ -62,13 +62,14 @@ Run the independent logic tests:
 
 ~~~bash
 python -m unittest discover -s tests -v
+python retrieval_eval.py
 ~~~
 
 The GitHub Actions quality workflow runs:
 - Ruff lint checks
 - Python syntax compilation
 - Unit and regression tests, including Streamlit app smoke and form-submission tests
-- A 13-query golden retrieval set covering Starter, Main, and Dessert
+- A 13-query golden retrieval set covering Starter, Main, and Dessert, with Accuracy@1, Hit Rate@3, and MRR@3
 - pip-audit dependency vulnerability scanning
 
 Dependabot checks Python dependencies and GitHub Actions weekly.
