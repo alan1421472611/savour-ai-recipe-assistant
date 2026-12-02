@@ -6,21 +6,19 @@ Date: 2026-12-03
 
 - Repository: alan1421472611/savour-ai-recipe-assistant
 - Branch: main
-- Verified code and audit commit: ad026eeb6e9df56ac2bf646d1eb581dc33c8c7b3
+- Verified code and audit commit: 6b6bb4fe061fa3fc193c0afb6894960f25a91c40
 - Main branch protection: not enabled at the time of this check.
 
 ## Latest verified quality run
 
-- GitHub Actions run: https://github.com/alan1421472611/savour-ai-recipe-assistant/actions/runs/46932797158
-- Tested code commit: 8576f61807b5e5bcccc0ae764f662deaf7448f46
+- GitHub Actions run: https://github.com/alan1421472611/savour-ai-recipe-assistant/actions/runs/46932878542
+- Tested code commit: 6b6bb4fe061fa3fc193c0afb6894960f25a91c40
 - Unit and app tests: 29 passed, 0 failed
 - Ruff lint: passed
 - Python syntax compilation: passed
 - Golden retrieval evaluation (13 manually labelled queries): Accuracy@1 = 1.00, Hit Rate@3 = 1.00, MRR@3 = 1.00
 - pip-audit: no known vulnerabilities found
 - GitHub Actions: checkout@v7 and setup-python@v7 completed without Node.js 20 deprecation warnings
-
-The commits after the tested code commit updated documentation and audit notes only.
 
 ## Automated scenarios covered
 
