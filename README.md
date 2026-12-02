@@ -48,13 +48,14 @@ Create .streamlit/secrets.toml locally; never commit this file:
 ~~~toml
 GROQ_API_KEY = "your-new-key"
 GROQ_MODEL = "openai/gpt-oss-120b"
+GROQ_PUBLIC_DEMO_ENABLED = "true"
 ~~~
 
 For Streamlit Community Cloud, open App settings → Secrets and add the same TOML values. Do not send API keys through chat or place them in source files. If an old key was exposed, revoke it and use a newly generated key.
 
 The default model is openai/gpt-oss-120b, which supports Groq strict structured outputs. The former default llama-3.3-70b-versatile was deprecated for free/developer usage with a shutdown date of 16 August 2026. If a legacy model is configured, the app falls back to the current default.
 
-Without GROQ_API_KEY, BM25 and reranking still work; AI-generated prose is disabled.
+Public Groq generation is disabled by default, even when an API key is present. Set GROQ_PUBLIC_DEMO_ENABLED = "true" only when you intentionally want anyone who can access the app to consume your Groq quota. This demo has no global authentication or global request-rate limiter, so use a key with appropriate limits and monitor usage. If the opt-in remains false, BM25 and reranking still work without an LLM call.
 
 ## Tests and quality checks
 Run the independent logic tests:
@@ -83,7 +84,9 @@ Dependabot checks Python dependencies and GitHub Actions weekly.
 - [ ] A course with no matching recipe stays empty; it never receives another course's result.
 - [ ] Generic stopwords such as a do not appear in matched terms.
 - [ ] Hybrid scores and BM25 scores are displayed separately.
-- [ ] Without a Groq key, retrieval still works and the app explains how to enable generation.
+- [ ] Without a Groq key, retrieval still works and the app explains how to configure generation.
+- [ ] With a Groq key but without GROQ_PUBLIC_DEMO_ENABLED, the app does not call Groq.
+- [ ] With both a key and explicit public opt-in, Groq generation is attempted.
 - [ ] With Groq configured, strict JSON output is validated against the source IDs and exact recipe titles for each course.
 - [ ] Groq errors and malformed citations do not replace verified retrieval evidence.
 - [ ] Streamlit Cloud deployment completes without startup errors.
