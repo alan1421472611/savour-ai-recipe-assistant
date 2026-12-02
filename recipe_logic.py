@@ -213,6 +213,8 @@ def bm25_search(query, top_k=12, course=None):
 
     scored.sort(key=lambda item: item["bm25_score"], reverse=True)
     return scored[:top_k]
+
+
 def hybrid_rerank(query, candidates, course, top_k=3):
     """Rerank only eligible course evidence using transparent lexical features."""
     _validate_top_k(top_k)
@@ -325,6 +327,8 @@ def validate_generated_menu(payload, course_results):
         block = payload.get(key)
         if not isinstance(block, dict):
             return False, f"The {course} output was not an object."
+        if set(block) != {"source_id", "dish", "summary", "why_it_matches"}:
+            return False, f"The {course} output contained missing or unexpected fields."
 
         allowed = {
             item["source_id"]: item
