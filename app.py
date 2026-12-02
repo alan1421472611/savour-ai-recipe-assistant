@@ -7,6 +7,7 @@ from openai import OpenAI
 from recipe_logic import (
     RECIPES,
     llm_enabled,
+    groq_generation_enabled,
     menu_response_format,
     retrieve_menu,
     validate_generated_menu,
@@ -29,6 +30,11 @@ def get_secret(name, default=""):
         return str(st.secrets.get(name, default)).strip()
     except Exception:
         return default
+
+
+def get_groq_model():
+    configured = get_secret("GROQ_MODEL", DEFAULT_GROQ_MODEL)
+    return DEFAULT_GROQ_MODEL if configured in DEPRECATED_GROQ_MODELS else configured
 
 
 def generate_grounded_menu(prompt, course_results, api_key, model):
@@ -129,7 +135,7 @@ for col, label, value in [
     (c1, "Recipe records", str(len(RECIPES))),
     (c2, "First-stage retrieval", "Course-filtered BM25"),
     (c3, "Second-stage ranker", "Hybrid lexical"),
-    (c4, "LLM", get_secret("GROQ_MODEL", DEFAULT_GROQ_MODEL)),
+    (c4, "LLM", get_groq_model()),
 ]:
     with col:
         st.markdown(
@@ -144,6 +150,10 @@ with tab1:
     st.caption(
         "Describe the dishes you want for each course. Use inline labels or "
         "Starter:, Main:, Dessert:."
+    )
+    st.caption(
+        "If public Groq generation is enabled by the app owner, your brief and the "
+        "curated recipe evidence will be sent to Groq. Do not enter personal or sensitive data."
     )
     with st.form("menu_form"):
         prompt = st.text_area(
@@ -198,6 +208,7 @@ with tab1:
                     "generated": generated,
                     "generation_error": generation_error,
                     "llm_configured": llm_configured,
+                    "generation_enabled": generation_enabled,
                 }
             except ValueError as exc:
                 st.warning(str(exc))
@@ -241,10 +252,16 @@ with tab1:
         elif not saved["llm_configured"]:
             st.info(
                 "Verified BM25 retrieval and reranking are available. Add GROQ_API_KEY "
-                "in Streamlit App Settings → Secrets to enable grounded AI generation."
+                "in Streamlit App Settings → Secrets to configure optional generation."
+            )
+        elif not saved["generation_enabled"]:
+            st.info(
+                "Groq generation is disabled by default to protect the app owner from "
+                "unexpected public API usage. The owner can explicitly enable it with "
+                "GROQ_PUBLIC_DEMO_ENABLED = true in Streamlit Secrets."
             )
         else:
-            st.info("AI generation is not enabled for this request.")
+            st.info("AI generation was not run for this request.")
 
         st.markdown("### Course-specific recipe evidence")
         course_icons = {"Starter": "🥣", "Main": "🍝", "Dessert": "🍰"}
