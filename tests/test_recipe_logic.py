@@ -2,7 +2,6 @@ import unittest
 
 from recipe_logic import (
     COURSES,
-    RECIPES,
     STOPWORDS,
     tokens,
     validate_prompt,
@@ -14,7 +13,6 @@ from recipe_logic import (
     validate_generated_menu,
     llm_enabled,
 )
-
 
 class RecipeLogicTests(unittest.TestCase):
     def test_stopwords_remove_articles_and_prompt_filler(self):
