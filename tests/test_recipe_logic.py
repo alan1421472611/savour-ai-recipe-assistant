@@ -14,6 +14,7 @@ from recipe_logic import (
     retrieve_menu,
     validate_generated_menu,
     llm_enabled,
+    groq_generation_enabled,
 )
 
 class RecipeLogicTests(unittest.TestCase):
@@ -179,6 +180,9 @@ class RecipeLogicTests(unittest.TestCase):
         self.assertTrue(validate_generated_menu(payload, empty_results)[0])
         payload["dessert"]["source_id"] = "D1"
         self.assertFalse(validate_generated_menu(payload, empty_results)[0])
+        payload["dessert"]["source_id"] = None
+        payload["dessert"]["dish"] = "Imaginary tart"
+        self.assertFalse(validate_generated_menu(payload, empty_results)[0])
 
     def test_input_validation_and_parameter_validation(self):
         self.assertFalse(validate_prompt("")[0])
@@ -215,6 +219,13 @@ class RecipeLogicTests(unittest.TestCase):
         self.assertFalse(llm_enabled(None))
         self.assertFalse(llm_enabled("  "))
         self.assertTrue(llm_enabled("configured-key"))
+
+    def test_public_llm_generation_requires_explicit_opt_in(self):
+        self.assertFalse(groq_generation_enabled("configured-key", None))
+        self.assertFalse(groq_generation_enabled("configured-key", "false"))
+        self.assertFalse(groq_generation_enabled(None, "true"))
+        self.assertTrue(groq_generation_enabled("configured-key", "true"))
+        self.assertTrue(groq_generation_enabled("configured-key", "YES"))
 
 
 if __name__ == "__main__":
