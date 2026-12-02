@@ -335,3 +335,35 @@ def validate_generated_menu(payload, course_results):
 def llm_enabled(api_key):
     """Whether optional hosted generation can be attempted."""
     return bool(str(api_key or "").strip())
+
+
+def menu_response_format():
+    """Return Groq's strict structured-output contract for a three-course menu."""
+    course_schema = {
+        "type": "object",
+        "properties": {
+            "source_id": {"type": ["string", "null"]},
+            "dish": {"type": "string"},
+            "summary": {"type": "string"},
+            "why_it_matches": {"type": "string"},
+        },
+        "required": ["source_id", "dish", "summary", "why_it_matches"],
+        "additionalProperties": False,
+    }
+    return {
+        "type": "json_schema",
+        "json_schema": {
+            "name": "savour_ai_menu",
+            "strict": True,
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "starter": course_schema,
+                    "main": course_schema,
+                    "dessert": course_schema,
+                },
+                "required": ["starter", "main", "dessert"],
+                "additionalProperties": False,
+            },
+        },
+    }
