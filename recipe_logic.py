@@ -318,7 +318,7 @@ def validate_generated_menu(payload, course_results):
     if not isinstance(payload, dict):
         return False, "The model response was not a JSON object."
 
-    expected_keys = {"starter", "main", "dessert"}
+    expected_keys = {course.casefold() for course in COURSES}
     if set(payload) != expected_keys:
         return False, "The model response did not contain exactly the three course fields."
 
@@ -385,11 +385,9 @@ def menu_response_format():
             "schema": {
                 "type": "object",
                 "properties": {
-                    "starter": course_schema,
-                    "main": course_schema,
-                    "dessert": course_schema,
+                    course.casefold(): course_schema for course in COURSES
                 },
-                "required": ["starter", "main", "dessert"],
+                "required": [course.casefold() for course in COURSES],
                 "additionalProperties": False,
             },
         },
