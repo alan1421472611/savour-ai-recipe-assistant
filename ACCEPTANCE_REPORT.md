@@ -1,46 +1,66 @@
 # Savour AI — Acceptance Report
 
-Date: 2026-12-02
+Date: 2026-12-03
 
-## Build and automated verification
+## Repository state
 
-- GitHub branch: main
-- Latest application commit: ea97262ad21dc5d7cad1f116dfd85833f74a0c2b
-- GitHub Actions run: https://github.com/alan1421472611/savour-ai-recipe-assistant/actions/runs/46919199140
-- Python syntax compilation: passed for app.py and recipe_logic.py
-- Unit tests: 10 passed, 0 failed
+- Repository: alan1421472611/savour-ai-recipe-assistant
+- Branch: main
+- Current branch head: a854f0e514eac8aeb21fff9347b2987a536f7378
+- Main branch protection: not enabled at the time of this check.
 
-## Automated scenarios passed
+## Latest verified quality run
 
-1. English stopword removal removes article "a" and generic prompt filler.
-2. Inline course parsing extracts chicken soup, Italian chicken pasta, and chocolate cake.
-3. Colon-labelled course parsing extracts the same three course briefs.
-4. BM25 returns the chicken soup and chocolate cake target recipes for their respective queries.
-5. Rule-based recipe classification identifies Starter, Main, and Dessert categories.
-6. Course-aware retrieval returns the expected top evidence:
-   - Starter: Classic Chicken Noodle Soup
-   - Main: Chicken Alfredo Pasta
-   - Dessert: Chocolate Fudge Cake
-7. Reranker matched-term output excludes the stopword "a".
-8. Empty, too-short, overlong, and valid prompts are handled by the validation function.
-9. Missing or whitespace-only API key disables optional LLM generation; a configured value enables the attempt.
+- GitHub Actions run: https://github.com/alan1421472611/savour-ai-recipe-assistant/actions/runs/46932218464
+- Tested code commit: 5684c684952a288dd68d82fe8544a873d45f9809
+- Unit and app tests: 28 passed, 0 failed
+- Ruff lint: passed
+- Python syntax compilation: passed
+- pip-audit: no known vulnerabilities found
+- GitHub Actions: checkout@v7 and setup-python@v7 completed without Node.js 20 deprecation warnings
 
-## Not yet verified end-to-end
+The commits after the tested code commit updated documentation and audit notes only.
 
-- The public Streamlit page has not been re-opened in a browser after the latest GitHub commit. Community Cloud normally detects repository updates and reflects changes shortly after a push, but the live page must still be manually refreshed and checked.
-- A real Groq API request has not been executed in this acceptance run. Add a newly rotated key privately through Streamlit App Settings → Secrets to enable and verify generation.
-- Browser-level visual checks for mobile layout and interaction have not been performed.
+## Automated scenarios covered
 
-## Hosted product scope
+- Stopword removal and input validation
+- Colon-, dash-, and suffix-labelled course parsing
+- Comma-containing dish phrases and course-label word boundaries
+- Course-specific BM25 retrieval and strict category filtering
+- No cross-course fallback when a course has no evidence
+- Conservative classification of unknown recipes
+- Hybrid reranking and stopword-free matched terms
+- 13 golden query/title pairs across Starter, Main, and Dessert
+- Generated JSON schema contract
+- Rejection of fabricated, cross-course, malformed, and title-mismatched citations
+- No evidence means no invented dish
+- BM25 index cache reuse
+- Explicit opt-in required for public Groq generation
+- Streamlit app initial render without configured secrets
+- Streamlit form submission and retrieval without a Groq key
 
-The current hosted app uses 16 curated recipes embedded in the repository. It does not use the full 165,045-row coursework dataset.
+## Important deployment and external-service checks still outstanding
+
+- The latest Streamlit Community Cloud deployment has not been independently confirmed in a browser. The app URL could not be opened from this audit environment.
+- A live Groq request has not been made. No API key was supplied to this audit, and public generation is disabled by default.
+- Mobile visual and cross-browser layout checks remain manual.
+- The main branch is currently unprotected, so GitHub Actions checks are not enforced as required status checks. Enable branch protection / a ruleset in GitHub settings and require the Quality checks workflow before merging or pushing directly to main.
+
+## Public demo scope
+
+The hosted application uses 16 curated recipes embedded in the repository. It does not include the full 165,045-row coursework dataset.
 
 ## Manual final acceptance
 
 1. Open https://savour-ai-recipe-assistant.streamlit.app/
-2. Wait for the latest commit to finish deploying, then refresh.
+2. Wait for the latest GitHub commit to finish deploying, then refresh.
 3. Submit: "Starter: chicken soup; Main: Italian chicken pasta; Dessert: chocolate cake".
-4. Confirm the evidence is grouped into Starter, Main, Dessert and top results match the expected recipes above.
-5. Confirm "a" does not appear in matched terms.
-6. Without a Groq key, confirm retrieval still works and the UI explains how to enable generation.
-7. If a valid Groq key has been added privately, confirm the generated menu cites [S1], [M1], [D1] against the correct course evidence.
+4. Confirm evidence is grouped into Starter, Main, Dessert and the expected top results are:
+   - Starter: Classic Chicken Noodle Soup
+   - Main: Chicken Alfredo Pasta
+   - Dessert: Chocolate Fudge Cake
+5. Confirm a course with no match remains empty instead of receiving another course's recipe.
+6. Without GROQ_API_KEY, confirm retrieval works and the app explains configuration.
+7. With GROQ_API_KEY but GROQ_PUBLIC_DEMO_ENABLED=false, confirm no Groq request is made.
+8. Only if the owner intentionally accepts public quota use, set GROQ_PUBLIC_DEMO_ENABLED=true privately in Streamlit Secrets and verify one real Groq response. Check source IDs and exact dish titles before relying on generated summaries.
+9. Inspect the app at desktop and mobile widths.
