@@ -198,3 +198,8 @@ def retrieve_menu(prompt, candidates_per_course=12, final_per_course=3):
         "reranking_latency": rerank_latency,
         "total_sources": sum(len(items) for items in course_results.values()),
     }
+
+
+def llm_enabled(api_key):
+    """Whether optional hosted generation can be attempted."""
+    return bool(str(api_key or "").strip())
