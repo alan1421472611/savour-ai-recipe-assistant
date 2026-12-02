@@ -10,6 +10,8 @@ from recipe_logic import (
     extract_course_queries,
     classify_recipe,
     bm25_search,
+    clear_bm25_index_cache,
+    bm25_index_cache_info,
     hybrid_rerank,
     retrieve_menu,
     validate_generated_menu,
@@ -82,6 +84,15 @@ class RecipeLogicTests(unittest.TestCase):
             bm25_search("chocolate cake", 16, course="Dessert")[0]["title"],
             "Chocolate Fudge Cake",
         )
+
+    def test_bm25_index_is_cached_between_queries(self):
+        clear_bm25_index_cache()
+        bm25_search("tomato soup", course="Starter")
+        before = bm25_index_cache_info()
+        bm25_search("pumpkin soup", course="Starter")
+        after = bm25_index_cache_info()
+        self.assertEqual(after.hits, before.hits + 1)
+        self.assertEqual(after.misses, 1)
 
     def test_bm25_course_filter_never_returns_other_categories(self):
         for course in COURSES:
