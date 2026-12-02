@@ -88,13 +88,13 @@ The UI displays the recipe title from trusted local evidence, not the model's ti
 ## Verification snapshot
 
 The latest completed full quality run before this report:
-- 28 tests passed
+- 29 tests passed
 - Ruff passed
 - Python compile passed
 - pip-audit reported no known vulnerabilities
 - GitHub Actions upgraded to Node 24-compatible checkout/setup-python releases
 
-The expanded 13-query golden set checks expected top results across Starter, Main, and Dessert. CI runs retrieval_eval.py and reports Accuracy@1, Hit Rate@3, and MRR@3. It is a small regression set, not a statistically representative retrieval benchmark.
+The expanded 13-query golden set checks expected top results across Starter, Main, and Dessert. The latest CI run achieved Accuracy@1 = 1.00, Hit Rate@3 = 1.00, and MRR@3 = 1.00. It is a small regression set, not a statistically representative retrieval benchmark.
 
 ## Remaining gaps and recommended next work
 
@@ -106,6 +106,7 @@ The expanded 13-query golden set checks expected top results across Starter, Mai
 | P0 | Real Groq call not tested | No live key was supplied and public generation is disabled by default | Configure a private key and explicit opt-in, then test one request and revoke/rotate any exposed key |
 | P1 | No global auth or global rate limiter | Enabling public LLM generation exposes the configured quota to visitors | Keep generation disabled or add authentication and a shared rate-limit/budget service |
 | P1 | No neural semantic reranker or embedding retrieval | Current ranking is lexical and may miss semantic matches | Benchmark BM25 against embeddings and a cross-encoder on labelled recipe queries before choosing a more complex stack |
+| P1 | No minimum relevance / abstention threshold | A weak one-term lexical overlap can still be shown as a candidate | Tune a calibrated abstention threshold against a larger held-out relevance set; do not infer confidence from the current hybrid score |
 | P1 | No large-scale retrieval evaluation | 13 curated examples cannot establish general precision or recall | Build a held-out labelled query set and report Recall@k, Precision@k, MRR, and latency |
 | P1 | Imported data needs course metadata quality checks | Incorrect labels contaminate course-specific retrieval | Add ingestion validation, duplicate detection, missing-field checks, and human-reviewed course labels |
 | P2 | No browser/mobile visual test | AppTest verifies logic and form flow, not visual layout across devices | Manually inspect desktop and mobile layouts after deployment |
