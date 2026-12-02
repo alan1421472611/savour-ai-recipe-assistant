@@ -14,6 +14,7 @@ Please do not publish API keys, credentials, private user data, or an exploitabl
 - Never commit secrets, paste them into issue reports, or include them in screenshots.
 - If a key may have been exposed, revoke it at the provider and create a replacement.
 - The app intentionally does not display raw provider exceptions or API credentials.
+- Public Groq generation is disabled by default. Enabling GROQ_PUBLIC_DEMO_ENABLED allows visitors to use the configured server-side API key; the app has no global authentication or global request-rate limiter, so enable it only with appropriate provider-side limits and monitoring.
 
 ## Scope and safety
 
