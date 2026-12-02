@@ -2,7 +2,7 @@ import os
 import streamlit as st
 from openai import OpenAI
 
-from recipe_logic import RECIPES, retrieve_menu, validate_prompt
+from recipe_logic import RECIPES, retrieve_menu, validate_prompt, llm_enabled
 
 st.set_page_config(page_title="Savour AI | Recipe Intelligence", page_icon="🍋", layout="wide")
 
@@ -81,7 +81,7 @@ with tab1:
                     )
                 generated = None
                 api_key = get_secret("GROQ_API_KEY")
-                if api_key and result["total_sources"]:
+                if llm_enabled(api_key) and result["total_sources"]:
                     try:
                         client = OpenAI(
                             api_key=api_key,
