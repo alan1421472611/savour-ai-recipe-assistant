@@ -2,7 +2,7 @@ import unittest
 
 from recipe_logic import (
     STOPWORDS, tokens, validate_prompt, extract_course_queries,
-    classify_recipe, bm25_search, hybrid_rerank, retrieve_menu,
+    classify_recipe, bm25_search, hybrid_rerank, retrieve_menu, llm_enabled,
 )
 
 class RecipeLogicTests(unittest.TestCase):
@@ -51,6 +51,11 @@ class RecipeLogicTests(unittest.TestCase):
         ranked, _ = hybrid_rerank("a chicken pasta", candidates, "Main", 5)
         self.assertTrue(ranked)
         self.assertNotIn("a", ranked[0]["matched_terms"])
+
+    def test_missing_api_key_disables_optional_generation(self):
+        self.assertFalse(llm_enabled(None))
+        self.assertFalse(llm_enabled("  "))
+        self.assertTrue(llm_enabled("configured-key"))
 
     def test_prompt_validation(self):
         self.assertFalse(validate_prompt("")[0])
