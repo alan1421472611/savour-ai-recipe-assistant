@@ -6,16 +6,17 @@ Date: 2026-12-03
 
 - Repository: alan1421472611/savour-ai-recipe-assistant
 - Branch: main
-- Current branch head: a854f0e514eac8aeb21fff9347b2987a536f7378
+- Current branch head: 8576f61807b5e5bcccc0ae764f662deaf7448f46
 - Main branch protection: not enabled at the time of this check.
 
 ## Latest verified quality run
 
-- GitHub Actions run: https://github.com/alan1421472611/savour-ai-recipe-assistant/actions/runs/46932374150
-- Tested code commit: 9fd90487e700ca00a17eb2bcf16e1e5f3bf3614c
-- Unit and app tests: 28 passed, 0 failed
+- GitHub Actions run: https://github.com/alan1421472611/savour-ai-recipe-assistant/actions/runs/46932709357
+- Tested code commit: 8576f61807b5e5bcccc0ae764f662deaf7448f46
+- Unit and app tests: 29 passed, 0 failed
 - Ruff lint: passed
 - Python syntax compilation: passed
+- Golden retrieval evaluation (13 manually labelled queries): Accuracy@1 = 1.00, Hit Rate@3 = 1.00, MRR@3 = 1.00
 - pip-audit: no known vulnerabilities found
 - GitHub Actions: checkout@v7 and setup-python@v7 completed without Node.js 20 deprecation warnings
 
@@ -35,7 +36,7 @@ The commits after the tested code commit updated documentation and audit notes o
 - Rejection of fabricated, cross-course, malformed, and title-mismatched citations
 - No evidence means no invented dish
 - BM25 index cache reuse
-- Explicit opt-in required for public Groq generation
+- Explicit opt-in required for public Groq generation, including a Streamlit form test proving a configured key is not used when opt-in is false
 - Streamlit app initial render without configured secrets
 - Streamlit form submission and retrieval without a Groq key
 
