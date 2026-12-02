@@ -267,15 +267,15 @@ with tab1:
                 st.caption(block["why_it_matches"])
         elif saved["generation_error"]:
             st.warning(saved["generation_error"])
-        elif saved["generation_error"]:
-            st.warning(saved["generation_error"])
+        elif not result["total_sources"]:
+            st.info("No recipe evidence was retrieved, so the LLM was not called. Try a different brief.")
         elif not saved["llm_configured"]:
             st.info(
                 "Verified BM25 retrieval and reranking are available. Add GROQ_API_KEY "
                 "in Streamlit App Settings → Secrets to enable grounded AI generation."
             )
         else:
-            st.info("No recipe evidence was retrieved, so the LLM was not called. Try a different brief.")
+            st.info("AI generation is not enabled for this request.")
 
         st.markdown("### Course-specific recipe evidence")
         course_icons = {"Starter": "🥣", "Main": "🍝", "Dessert": "🍰"}
