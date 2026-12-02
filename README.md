@@ -18,7 +18,7 @@ The hosted demo contains **16 curated demonstration recipes** embedded in recipe
 ## Architecture
 1. Input validation and course-intent extraction (recipe_logic.py).
 2. Stopword-filtered query construction.
-3. Independent BM25 retrieval over each course's own recipe subset.
+3. Independent BM25 retrieval over each course's own recipe subset, with cached corpus token frequencies and document-frequency statistics for repeat queries.
 4. Course-aware lexical reranking:
    - 50% query-term coverage
    - 30% title-term match
@@ -67,7 +67,8 @@ python -m unittest discover -s tests -v
 The GitHub Actions quality workflow runs:
 - Ruff lint checks
 - Python syntax compilation
-- Unit and regression tests
+- Unit and regression tests, including Streamlit app smoke and form-submission tests
+- A 13-query golden retrieval set covering Starter, Main, and Dessert
 - pip-audit dependency vulnerability scanning
 
 Dependabot checks Python dependencies and GitHub Actions weekly.
