@@ -43,7 +43,7 @@ streamlit run app.py
 ~~~
 
 ## Configure Groq (optional)
-Create .streamlit/secrets.toml locally; never commit this file:
+Copy .streamlit/secrets.example.toml to .streamlit/secrets.toml locally, replace the placeholder key, and never commit the real secrets.toml file:
 
 ~~~toml
 GROQ_API_KEY = "your-new-key"
