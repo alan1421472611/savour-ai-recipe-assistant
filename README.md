@@ -3,12 +3,13 @@
 A portfolio MVP demonstrating course-aware retrieval-augmented menu generation.
 
 ## Features
-- Parses inline and colon-labelled Starter, Main, and Dessert requests.
+- Parses course phrases in colon-labelled, dash-labelled, and suffix-labelled prompts.
 - Removes common English stopwords and generic prompt filler before retrieval.
-- Runs a separate BM25 candidate search for each course.
-- Applies a transparent second-stage hybrid lexical reranker using lexical coverage, title match, normalized BM25, and course-category fit.
-- Displays evidence grouped by course with BM25 and hybrid scores.
-- Optionally generates a grounded menu through the Groq OpenAI-compatible API, with course-specific source IDs.
+- Runs BM25 over a separately filtered Starter, Main, and Dessert corpus. A result from another course is never used as a fallback.
+- Applies a transparent second-stage lexical reranker using query coverage, title match, and normalized BM25.
+- Displays course-specific evidence and separate BM25 / hybrid ranking scores.
+- Optionally generates a grounded menu through Groq Structured Outputs.
+- Validates the generated JSON structure, course-specific source ID, and exact recipe title before displaying model output.
 - Works without an API key for retrieval and reranking.
 
 ## Hosted corpus and scope
@@ -16,16 +17,16 @@ The hosted demo contains **16 curated demonstration recipes** embedded in recipe
 
 ## Architecture
 1. Input validation and course-intent extraction (recipe_logic.py).
-2. Stopword-filtered lexical query construction.
-3. Independent BM25 candidate retrieval for each course.
-4. Course-aware hybrid reranking:
-   - 42% query-term coverage
-   - 20% title-term match
-   - 13% normalized BM25 score
-   - 25% course-category match
-5. Optional Groq generation from grouped evidence with source IDs [S1], [M1], [D1].
+2. Stopword-filtered query construction.
+3. Independent BM25 retrieval over each course's own recipe subset.
+4. Course-aware lexical reranking:
+   - 50% query-term coverage
+   - 30% title-term match
+   - 20% normalized BM25 score
+5. Optional Groq generation with strict JSON schema output.
+6. Post-generation validation: every source ID must exist in the matching course, and the generated dish title must exactly match that source's title. If a course has no evidence, the model must return a null source ID and the UI will not invent a dish.
 
-Hybrid scores are ranking signals, **not probabilities or accuracy percentages**. The reranker is deterministic and lexical, not a neural cross-encoder.
+Hybrid scores are ranking signals, **not probabilities or accuracy percentages**. The reranker is deterministic and lexical, not a neural cross-encoder. The generated summary is still model-written prose; citation and title checks do not prove every sentence is factually correct, so review it before relying on it.
 
 ## Run locally
 Python 3.10+ recommended.
@@ -46,35 +47,47 @@ Create .streamlit/secrets.toml locally; never commit this file:
 
 ~~~toml
 GROQ_API_KEY = "your-new-key"
-GROQ_MODEL = "llama-3.3-70b-versatile"
+GROQ_MODEL = "openai/gpt-oss-120b"
 ~~~
 
-For Streamlit Community Cloud, open App settings → Secrets and add the same TOML values. Do not send API keys through chat or place them in source files. If an old key was exposed in a notebook, revoke it and use a newly generated key.
+For Streamlit Community Cloud, open App settings → Secrets and add the same TOML values. Do not send API keys through chat or place them in source files. If an old key was exposed, revoke it and use a newly generated key.
+
+The default model is openai/gpt-oss-120b, which supports Groq strict structured outputs. The former default llama-3.3-70b-versatile was deprecated for free/developer usage with a shutdown date of 16 August 2026. If a legacy model is configured, the app falls back to the current default.
 
 Without GROQ_API_KEY, BM25 and reranking still work; AI-generated prose is disabled.
 
-## Tests
-Run independent logic tests without requiring Streamlit or an API key:
+## Tests and quality checks
+Run the independent logic tests:
 
 ~~~bash
 python -m unittest discover -s tests -v
 ~~~
 
-A GitHub Actions workflow runs the same tests on pushes and pull requests.
+The GitHub Actions quality workflow runs:
+- Ruff lint checks
+- Python syntax compilation
+- Unit and regression tests
+- pip-audit dependency vulnerability scanning
+
+Dependabot checks Python dependencies and GitHub Actions weekly.
 
 ## Acceptance checklist
 - [ ] App loads from the deployed Streamlit URL.
-- [ ] Blank and too-short prompts show validation messages.
-- [ ] Prompt: Suggest a three-course dinner: chicken soup starter, Italian chicken pasta main dish, and chocolate cake dessert.
-- [ ] Starter top result: Classic Chicken Noodle Soup.
-- [ ] Main top result: Chicken Alfredo Pasta.
-- [ ] Dessert top result: Chocolate Fudge Cake.
-- [ ] Each course has its own evidence list and score display.
+- [ ] Blank, too-short, overlong, and non-English-only prompts receive clear validation feedback.
+- [ ] Colon-, dash-, and suffix-labelled course phrases are parsed correctly.
+- [ ] The sample brief returns:
+  - Starter: Classic Chicken Noodle Soup
+  - Main: Chicken Alfredo Pasta
+  - Dessert: Chocolate Fudge Cake
+- [ ] Each course retrieves only recipes carrying that course's metadata.
+- [ ] A course with no matching recipe stays empty; it never receives another course's result.
 - [ ] Generic stopwords such as a do not appear in matched terms.
 - [ ] Hybrid scores and BM25 scores are displayed separately.
 - [ ] Without a Groq key, retrieval still works and the app explains how to enable generation.
-- [ ] With a valid Groq key, generated source IDs map to the correct course evidence.
+- [ ] With Groq configured, strict JSON output is validated against the source IDs and exact recipe titles for each course.
+- [ ] Groq errors and malformed citations do not replace verified retrieval evidence.
 - [ ] Streamlit Cloud deployment completes without startup errors.
+- [ ] Browser visual and mobile interaction checks are completed manually.
 
 ## Deployment
 Deploy app.py from the repository root on Streamlit Community Cloud. Keep requirements.txt at the repository root. Configure secrets through Streamlit App Settings. Commits to the connected GitHub branch trigger app updates automatically.
@@ -83,4 +96,6 @@ Deploy app.py from the repository root on Streamlit Community Cloud. Keep requir
 - English-language, curated 16-recipe demonstration corpus.
 - No authentication, user profiles, persistence, or payments.
 - No nutrition calculation, allergen verification, or medical dietary advice.
-- Recipe classification is rule-based and the hybrid reranker is lexical.
+- Recipe classification is explicit metadata in this curated corpus; future imported datasets need their own reliable course labels.
+- The reranker is lexical, not a learned cross-encoder; no retrieval-quality benchmark against human relevance labels has been run.
+- Source ID/title validation prevents cross-course and fabricated-source citations, but does not semantically verify every generated summary sentence.
