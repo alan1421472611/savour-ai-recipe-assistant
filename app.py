@@ -7,6 +7,7 @@ from openai import OpenAI
 from recipe_logic import (
     RECIPES,
     llm_enabled,
+    menu_response_format,
     retrieve_menu,
     validate_generated_menu,
     validate_prompt,
@@ -28,38 +29,6 @@ def get_secret(name, default=""):
         return str(st.secrets.get(name, default)).strip()
     except Exception:
         return default
-
-
-def build_menu_schema():
-    """Strict JSON schema; semantic source validation still runs after generation."""
-    course_schema = {
-        "type": "object",
-        "properties": {
-            "source_id": {"type": ["string", "null"]},
-            "dish": {"type": "string"},
-            "summary": {"type": "string"},
-            "why_it_matches": {"type": "string"},
-        },
-        "required": ["source_id", "dish", "summary", "why_it_matches"],
-        "additionalProperties": False,
-    }
-    return {
-        "type": "json_schema",
-        "json_schema": {
-            "name": "savour_ai_menu",
-            "strict": True,
-            "schema": {
-                "type": "object",
-                "properties": {
-                    "starter": course_schema,
-                    "main": course_schema,
-                    "dessert": course_schema,
-                },
-                "required": ["starter", "main", "dessert"],
-                "additionalProperties": False,
-            },
-        },
-    }
 
 
 def generate_grounded_menu(prompt, course_results, api_key, model):
@@ -111,7 +80,7 @@ def generate_grounded_menu(prompt, course_results, api_key, model):
                 ),
             },
         ],
-        response_format=build_menu_schema(),
+        response_format=menu_response_format(),
         temperature=0.2,
         max_completion_tokens=1200,
     )
