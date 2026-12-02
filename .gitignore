@@ -4,3 +4,10 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+# Tooling and test outputs
+.ruff_cache/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+*.log
