@@ -13,6 +13,7 @@ from recipe_logic import (
 )
 
 DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"
+DEPRECATED_GROQ_MODELS = {"llama-3.3-70b-versatile", "llama-3.1-8b-instant"}
 COURSES = ("Starter", "Main", "Dessert")
 COURSE_KEYS = {"Starter": "starter", "Main": "main", "Dessert": "dessert"}
 
@@ -206,7 +207,10 @@ with tab1:
                 generation_error = None
                 api_key = get_secret("GROQ_API_KEY")
                 model = get_secret("GROQ_MODEL", DEFAULT_GROQ_MODEL)
-                if llm_enabled(api_key) and result["total_sources"]:
+                llm_configured = llm_enabled(api_key)
+                if model in DEPRECATED_GROQ_MODELS:
+                    model = DEFAULT_GROQ_MODEL
+                if llm_configured and result["total_sources"]:
                     try:
                         generated = generate_grounded_menu(
                             prompt,
@@ -224,6 +228,7 @@ with tab1:
                     "retrieval": result,
                     "generated": generated,
                     "generation_error": generation_error,
+                    "llm_configured": llm_configured,
                 }
             except ValueError as exc:
                 st.warning(str(exc))
@@ -262,11 +267,15 @@ with tab1:
                 st.caption(block["why_it_matches"])
         elif saved["generation_error"]:
             st.warning(saved["generation_error"])
-        else:
+        elif saved["generation_error"]:
+            st.warning(saved["generation_error"])
+        elif not saved["llm_configured"]:
             st.info(
                 "Verified BM25 retrieval and reranking are available. Add GROQ_API_KEY "
                 "in Streamlit App Settings → Secrets to enable grounded AI generation."
             )
+        else:
+            st.info("No recipe evidence was retrieved, so the LLM was not called. Try a different brief.")
 
         st.markdown("### Course-specific recipe evidence")
         course_icons = {"Starter": "🥣", "Main": "🍝", "Dessert": "🍰"}
