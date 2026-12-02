@@ -98,6 +98,28 @@ class RecipeLogicTests(unittest.TestCase):
         self.assertTrue(ranked)
         self.assertTrue(all(item["course"] == "Dessert" for item in ranked))
 
+    def test_golden_queries_retrieve_expected_recipe_titles(self):
+        cases = [
+            ("Starter", "tomato basil soup", "Creamy Tomato Basil Soup"),
+            ("Starter", "pumpkin nutmeg soup", "Roasted Pumpkin Soup"),
+            ("Starter", "cucumber feta olives", "Greek Salad"),
+            ("Starter", "prawns garlic chilli", "Garlic Butter Prawns"),
+            ("Main", "mushroom arborio parmesan", "Mushroom Risotto"),
+            ("Main", "chicken fettuccine parmesan", "Chicken Alfredo Pasta"),
+            ("Main", "peas soy fried rice", "Vegetable Fried Rice"),
+            ("Main", "zucchini spinach lasagna", "Vegetable Lasagna"),
+            ("Dessert", "chocolate cocoa cake", "Chocolate Fudge Cake"),
+            ("Dessert", "apple cinnamon oats crumble", "Apple Cinnamon Crumble"),
+            ("Dessert", "cream cheese lemon cheesecake", "Lemon Cheesecake"),
+            ("Dessert", "vanilla sponge cake", "Classic Vanilla Sponge Cake"),
+            ("Dessert", "greek yogurt berries parfait", "Berry Yogurt Parfait"),
+        ]
+        for course, query, expected_title in cases:
+            with self.subTest(course=course, query=query):
+                result = retrieve_menu(f"{course}: {query}")
+                self.assertTrue(result["course_results"][course])
+                self.assertEqual(result["course_results"][course][0]["title"], expected_title)
+
     def test_course_aware_retrieval_has_expected_top_results(self):
         result = retrieve_menu(
             "Starter: chicken soup; Main: Italian chicken pasta; Dessert: chocolate cake"
