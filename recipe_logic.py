@@ -4,14 +4,16 @@ This module intentionally has no Streamlit or network dependency so core logic
 can be tested deterministically in CI.
 """
 import math
+import os
 import re
 import time
+import heapq
 from collections import Counter
 from functools import lru_cache
 
 COURSES = ("Starter", "Main", "Dessert")
 
-RECIPES = [
+CURATED_RECIPES = [
     {"title":"Classic Chicken Noodle Soup","course":"Starter","ingredients":"chicken breast carrot celery onion garlic egg noodles chicken stock parsley","steps":"Simmer chicken with onion, carrot and celery in stock. Shred chicken, add noodles and cook until tender. Finish with parsley."},
     {"title":"Creamy Tomato Basil Soup","course":"Starter","ingredients":"tomato onion garlic vegetable stock cream basil olive oil","steps":"Soften onion and garlic. Add tomatoes and stock, simmer, blend until smooth and finish with cream and basil."},
     {"title":"Roasted Pumpkin Soup","course":"Starter","ingredients":"pumpkin onion garlic vegetable stock cream nutmeg olive oil","steps":"Roast pumpkin until tender. Simmer with onion, garlic and stock, blend smooth and season with nutmeg."},
@@ -29,6 +31,21 @@ RECIPES = [
     {"title":"Vegetable Fried Rice","course":"Main","ingredients":"rice peas carrot spring onion egg soy sauce sesame oil garlic","steps":"Stir-fry vegetables and garlic, add rice, push aside to scramble egg, then season with soy and sesame oil."},
     {"title":"Berry Yogurt Parfait","course":"Dessert","ingredients":"greek yogurt berries honey granola mint","steps":"Layer Greek yogurt with berries and granola. Drizzle with honey and finish with mint."},
 ]
+
+RECIPES = list(CURATED_RECIPES)
+CORPUS_STATUS = {"mode": "curated", "imported_records": 0, "error": None}
+if os.environ.get("SAVOUR_CORPUS_DIR", "").strip():
+    from recipe_corpus import load_bundle
+
+    try:
+        imported, manifest = load_bundle(os.environ["SAVOUR_CORPUS_DIR"])
+        curated_titles = {item["title"].casefold() for item in CURATED_RECIPES}
+        if any(item["title"].casefold() in curated_titles for item in imported):
+            raise ValueError("Imported title overlaps with the curated corpus.")
+        RECIPES.extend(imported)
+        CORPUS_STATUS.update(mode="curated+train", imported_records=len(imported))
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        CORPUS_STATUS["error"] = "The configured data bundle failed validation. Using curated recipes only."
 
 STOPWORDS = {
     "a", "an", "the", "and", "or", "but", "if", "then", "than", "for", "to",
@@ -130,6 +147,10 @@ def classify_recipe(recipe):
     if explicit_course in COURSES:
         return explicit_course
 
+    # Imported records must never be heuristically assigned a menu course.
+    if "split" in recipe or "course" in recipe:
+        return None
+
     # Conservative fallback for legacy records only. New corpus entries should
     # always declare their course explicitly.
     title = str(recipe.get("title", "")).casefold()
@@ -166,7 +187,13 @@ def _build_bm25_index(course):
     document_frequency = Counter(
         term for freq in frequencies for term in freq
     )
-    return corpus, frequencies, avgdl, document_frequency
+    postings = {}
+    lengths = []
+    for index, freq in enumerate(frequencies):
+        lengths.append(sum(freq.values()))
+        for term in freq:
+            postings.setdefault(term, []).append(index)
+    return corpus, frequencies, avgdl, document_frequency, postings, lengths
 
 def clear_bm25_index_cache():
     """Clear cached corpus statistics after replacing the in-memory recipe corpus."""
@@ -185,7 +212,7 @@ def bm25_search(query, top_k=12, course=None):
     if not query_terms:
         return []
 
-    corpus, frequencies, avgdl, document_frequency = _build_bm25_index(course)
+    corpus, frequencies, avgdl, document_frequency, postings, lengths = _build_bm25_index(course)
     if not corpus:
         return []
 
@@ -193,8 +220,12 @@ def bm25_search(query, top_k=12, course=None):
     scored = []
     k1, b = 1.5, 0.75
 
-    for recipe, term_frequencies in zip(corpus, frequencies):
-        doc_len = sum(term_frequencies.values())
+    matching_ids = set()
+    for term in query_terms:
+        matching_ids.update(postings.get(term, ()))
+    for index in sorted(matching_ids):
+        recipe, term_frequencies = corpus[index], frequencies[index]
+        doc_len = lengths[index]
         score = 0.0
         for term in query_terms:
             term_frequency = term_frequencies[term]
@@ -211,8 +242,7 @@ def bm25_search(query, top_k=12, course=None):
         if score > 0:
             scored.append({**recipe, "bm25_score": score})
 
-    scored.sort(key=lambda item: item["bm25_score"], reverse=True)
-    return scored[:top_k]
+    return heapq.nlargest(top_k, scored, key=lambda item: item["bm25_score"])
 
 
 def hybrid_rerank(query, candidates, course, top_k=3):
@@ -398,3 +428,4 @@ def groq_generation_enabled(api_key, public_demo_opt_in):
     """Require both a private API key and an explicit opt-in for public LLM usage."""
     enabled_value = str(public_demo_opt_in or "").strip().casefold()
     return llm_enabled(api_key) and enabled_value in {"true", "1", "yes"}
+

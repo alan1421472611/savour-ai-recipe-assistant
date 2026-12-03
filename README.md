@@ -13,7 +13,9 @@ A portfolio MVP demonstrating course-aware retrieval-augmented menu generation.
 - Works without an API key for retrieval and reranking.
 
 ## Hosted corpus and scope
-The hosted demo contains **16 curated demonstration recipes** embedded in recipe_logic.py. It does **not** contain the full 165,045-row coursework dataset. This keeps the public demo small and self-contained.
+The default fallback contains **16 curated demonstration recipes**. The audited external CSVs total 165,045 rows; 76,127 train candidates survive conservative split isolation and deduplication before seed-title exclusion. Their source/license remains unknown, so they are **not activated or redistributed**. No corpus expansion or updated live deployment is claimed.
+
+See [data audit](DATA_AUDIT_REPORT.md) and [reproducible ingestion](DATA_PIPELINE.md). A reviewed, checksum-validated train-only bundle can expand retrieval through `SAVOUR_CORPUS_DIR`. External records appear as titles only in Recipe search, never expose source recipe text, and cannot be sent to Groq. Unlabelled recipes stay out of course menus. Raw CSVs and private bundles are ignored by Git.
 
 ## Architecture
 1. Input validation and course-intent extraction (recipe_logic.py).
@@ -69,7 +71,7 @@ The GitHub Actions quality workflow runs:
 - Ruff lint checks
 - Python syntax compilation
 - Unit and regression tests, including Streamlit app smoke and form-submission tests
-- A 13-query golden retrieval set covering Starter, Main, and Dessert, with Accuracy@1, Hit Rate@3, and MRR@3
+- A 13-query development regression set covering Starter, Main, and Dessert (not held-out dataset accuracy)
 - pip-audit dependency vulnerability scanning
 
 Dependabot checks Python dependencies and GitHub Actions weekly.
@@ -106,3 +108,4 @@ Deploy app.py from the repository root on Streamlit Community Cloud. Keep requir
 - Recipe classification is explicit metadata in this curated corpus; future imported datasets need their own reliable course labels.
 - The reranker is lexical, not a learned cross-encoder; no retrieval-quality benchmark against human relevance labels has been run.
 - Source ID/title validation prevents cross-course and fabricated-source citations, but does not semantically verify every generated summary sentence.
+

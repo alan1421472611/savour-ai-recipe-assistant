@@ -4,9 +4,17 @@ from pathlib import Path
 from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
+import recipe_logic
+from generation import generate_grounded_menu
 
 
 class AppSmokeTests(unittest.TestCase):
+    def setUp(self):
+        # No test in this suite may contact Groq, even on a configured machine.
+        guard = patch("generation.OpenAI", side_effect=AssertionError("Network generation forbidden in smoke tests"))
+        guard.start()
+        self.addCleanup(guard.stop)
+
     def test_app_renders_without_configured_secrets(self):
         app_path = Path(__file__).resolve().parents[1] / "app.py"
         app = AppTest.from_file(str(app_path), default_timeout=20).run()
@@ -40,6 +48,31 @@ class AppSmokeTests(unittest.TestCase):
         info_messages = [str(item.value) for item in app.info]
         self.assertTrue(any("GROQ_API_KEY" in message for message in info_messages))
 
+    def test_recipe_search_hides_imported_text(self):
+        app_path = Path(__file__).resolve().parents[1] / "app.py"
+        imported = {"title": "Synthetic Saffron Bowl", "course": None, "split": "train",
+                    "ingredients": "PRIVATE_INGREDIENT_SENTINEL saffron",
+                    "steps": "PRIVATE_STEPS_SENTINEL", "source_row": 777}
+        with patch.object(recipe_logic, "RECIPES", [*recipe_logic.CURATED_RECIPES, imported]):
+            recipe_logic.clear_bm25_index_cache()
+            app = AppTest.from_file(str(app_path), default_timeout=20).run()
+            app.text_input[0].set_value("saffron")
+            app.button[1].click().run()
+            self.assertEqual(len(app.exception), 0)
+            self.assertTrue(any(item.label == imported["title"] for item in app.expander))
+            displayed = " ".join(str(item.value) for kind in (app.text, app.markdown, app.caption) for item in kind)
+            self.assertNotIn("PRIVATE_INGREDIENT_SENTINEL", displayed)
+            self.assertNotIn("PRIVATE_STEPS_SENTINEL", displayed)
+        recipe_logic.clear_bm25_index_cache()
+
+    def test_generation_rejects_imported_evidence_before_client_creation(self):
+        with self.assertRaisesRegex(ValueError, "cannot be sent"):
+            generate_grounded_menu(
+                "Synthetic query", {"Starter": [{"split": "train"}], "Main": [], "Dessert": []},
+                "unused-placeholder", "unused-model",
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
+

@@ -122,3 +122,12 @@ The expanded 13-query golden set checks expected top results across Starter, Mai
 - No real Groq API request was made during this audit.
 - No secrets were added to the repository.
 - Public LLM generation remains disabled unless explicitly enabled in Streamlit Secrets.
+
+# Data ingestion supplement (2026-12-03)
+
+The historical review below predates this ingestion change. Current data findings
+are in [DATA_AUDIT_REPORT.md](DATA_AUDIT_REPORT.md), the implemented contract is
+in [DATA_PIPELINE.md](DATA_PIPELINE.md), and current verified checks are in
+[ACCEPTANCE_REPORT.md](ACCEPTANCE_REPORT.md). The external dataset was located
+and audited; production import remains blocked by unknown source rights.
+

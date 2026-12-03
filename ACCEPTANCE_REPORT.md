@@ -1,65 +1,55 @@
-# Savour AI — Acceptance Report
+# Acceptance report — 2026-12-03
 
-Date: 2026-12-03
+## Data audit
 
-## Repository state
+PASS: all 165,045 supplied local records audited and split hashes recorded.
+Two empty ingredient arrays rejected. Same-title leakage checks leave 76,127
+training candidates before curated-seed exclusion. No original raw records are
+committed. See DATA_AUDIT_REPORT.md and data/audit.json.
 
-- Repository: alan1421472611/savour-ai-recipe-assistant
-- Branch: main
-- Verified code and audit commit: 6b6bb4fe061fa3fc193c0afb6894960f25a91c40
-- Main branch protection: not enabled at the time of this check.
+## Ingestion and privacy
 
-## Latest verified quality run
+IMPLEMENTED: strict schema/JSON validation, deterministic train-only selection,
+held-out title/body/content exclusions, rights record bound to input hashes,
+bundle checksum/row validation, visible curated fallback, no course guessing,
+and BM25 postings for expanded retrieval.
 
-- GitHub Actions run: https://github.com/alan1421472611/savour-ai-recipe-assistant/actions/runs/46932878542
-- Tested code commit: 6b6bb4fe061fa3fc193c0afb6894960f25a91c40
-- Unit and app tests: 29 passed, 0 failed
-- Ruff lint: passed
-- Python syntax compilation: passed
-- Golden retrieval evaluation (13 manually labelled queries): Accuracy@1 = 1.00, Hit Rate@3 = 1.00, MRR@3 = 1.00
-- pip-audit: no known vulnerabilities found
-- GitHub Actions: checkout@v7 and setup-python@v7 completed without Node.js 20 deprecation warnings
+External recipe text is not displayed or downloadable through the app. Its
+public display is title-only, and external evidence is rejected before any Groq
+client is constructed. Raw CSVs and private bundles remain ignored by Git.
 
-## Automated scenarios covered
+BLOCKED: production ingestion and corpus expansion. Source/license is unknown;
+title-only display and a private GitHub repository do not establish usage rights.
+The actual fallback remains 16 curated records. A candidate count is not a
+deployed record count. No fabricated license or placeholder grant is accepted.
 
-- Stopword removal and input validation
-- Colon-, dash-, and suffix-labelled course parsing
-- Comma-containing dish phrases and course-label word boundaries
-- Course-specific BM25 retrieval and strict category filtering
-- No cross-course fallback when a course has no evidence
-- Conservative classification of unknown recipes
-- Hybrid reranking and stopword-free matched terms
-- 13 golden query/title pairs across Starter, Main, and Dessert
-- Generated JSON schema contract
-- Rejection of fabricated, cross-course, malformed, and title-mismatched citations
-- No evidence means no invented dish
-- BM25 index cache reuse
-- Explicit opt-in required for public Groq generation, including a Streamlit form test proving a configured key is not used when opt-in is false
-- Streamlit app initial render without configured secrets
-- Streamlit form submission and retrieval without a Groq key
+## Automated checks
 
-## Important deployment and external-service checks still outstanding
+- Local Python 3.11.9 compilation: PASS.
+- Core retrieval and data-pipeline tests: 41 PASS (26 existing + 15 ingestion).
+- Reproducible bundle tests use original synthetic fixtures only, never the
+  unknown-license CSVs.
+- Expanded retrieval test uses 5,000 synthetic records; this verifies functional
+  behavior, not real-corpus relevance or hosting capacity.
+- 13 development regression queries: PASS (top-1/hit@3/MRR@3 all 1.0 on curated
+  data only). These are not independent held-out accuracy estimates.
+- Full Streamlit smoke suite, Ruff and dependency audit: pending complete CI
+  execution for this revision. Record the actual run before claiming acceptance.
 
-- The latest Streamlit Community Cloud deployment has not been independently confirmed in a browser. The app URL could not be opened from this audit environment.
-- A live Groq request has not been made. No API key was supplied to this audit, and public generation is disabled by default.
-- Mobile visual and cross-browser layout checks remain manual.
-- The main branch is currently unprotected, so GitHub Actions checks are not enforced as required status checks. Enable branch protection / a ruleset in GitHub settings and require the Quality checks workflow before merging or pushing directly to main.
+## Deployment review
 
-## Public demo scope
+Reviewed remote-path availability, private artifact provisioning, restart-based
+activation, cold-start index memory/latency, dependency drift and rollback.
+Deployment instructions and official references are in DATA_PIPELINE.md.
 
-The hosted application uses 16 curated recipes embedded in the repository. It does not include the full 165,045-row coursework dataset.
+Not verified: Streamlit Cloud deployment of this revision, server logs,
+browser/mobile visual acceptance, full-corpus host performance, or real LLM calls.
+No Groq API key was configured or exposed. Retrieval works without one.
 
-## Manual final acceptance
+## Release decision
 
-1. Open https://savour-ai-recipe-assistant.streamlit.app/
-2. Wait for the latest GitHub commit to finish deploying, then refresh.
-3. Submit: "Starter: chicken soup; Main: Italian chicken pasta; Dessert: chocolate cake".
-4. Confirm evidence is grouped into Starter, Main, Dessert and the expected top results are:
-   - Starter: Classic Chicken Noodle Soup
-   - Main: Chicken Alfredo Pasta
-   - Dessert: Chocolate Fudge Cake
-5. Confirm a course with no match remains empty instead of receiving another course's recipe.
-6. Without GROQ_API_KEY, confirm retrieval works and the app explains configuration.
-7. With GROQ_API_KEY but GROQ_PUBLIC_DEMO_ENABLED=false, confirm no Groq request is made.
-8. Only if the owner intentionally accepts public quota use, set GROQ_PUBLIC_DEMO_ENABLED=true privately in Streamlit Secrets and verify one real Groq response. Check source IDs and exact dish titles before relying on generated summaries.
-9. Inspect the app at desktop and mobile widths.
+Code can be reviewed independently. Keep the CSV import disabled until source
+terms are verified. Do not claim that the live site has been expanded or that
+this dataset achieved measured retrieval accuracy. Future held-out evaluation
+needs independent labels and isolation of dev/test's 106 shared titles.
+

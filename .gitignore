@@ -11,3 +11,9 @@ venv/
 coverage.xml
 htmlcov/
 *.log
+
+data/raw/
+data/bundles/
+Cooking_Dataset/
+*.csv
+data/rights.local.json
