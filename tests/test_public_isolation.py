@@ -58,6 +58,16 @@ class PublicIsolationTests(unittest.TestCase):
                     }, "test-placeholder", "test-model", public_demo_enabled=True)
                 client.assert_not_called()
 
+    def test_cached_public_evidence_cannot_be_mutated_through_caller_records(self):
+        record = {**PUBLIC_RECIPES[0], "private_extra": "PRIVATE_SENTINEL"}
+        with patch.object(recipe_logic, "RECIPES", [record]):
+            recipe_logic.clear_bm25_index_cache()
+            before = recipe_logic.bm25_search("chicken soup")
+            record["steps"] = "PRIVATE_SENTINEL"
+            after = recipe_logic.bm25_search("chicken soup")
+        self.assertEqual(before, after)
+        self.assertNotIn("PRIVATE_SENTINEL", json.dumps(after))
+
     def test_direct_generation_also_defaults_off(self):
         with patch("generation.OpenAI") as client, self.assertRaisesRegex(ValueError, "disabled by default"):
             generate_grounded_menu("Public brief", {c: [] for c in recipe_logic.COURSES},

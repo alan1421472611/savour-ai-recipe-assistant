@@ -50,6 +50,13 @@ def is_public_recipe(item):
     return original is not None and all(item.get(key) == value for key, value in original.items())
 
 
+def public_recipe_copy(item):
+    """Detach cached evidence from mutable caller data and discard extra fields."""
+    if not is_public_recipe(item):
+        raise ValueError("Private or unapproved recipes cannot enter public retrieval.")
+    return dict(_BY_ID[item["recipe_id"]])
+
+
 def public_evidence(course_results):
     """Reject unapproved/modified evidence and reconstruct network-bound fields."""
     if not isinstance(course_results, dict) or set(course_results) != {"Starter", "Main", "Dessert"}:

@@ -9,7 +9,7 @@ import time
 import heapq
 from collections import Counter
 from functools import lru_cache
-from public_corpus import PUBLIC_RECIPES, is_public_recipe
+from public_corpus import PUBLIC_RECIPES, is_public_recipe, public_recipe_copy
 
 COURSES = ("Starter", "Main", "Dessert")
 
@@ -143,7 +143,7 @@ def _build_bm25_index(course):
     if course is not None and course not in COURSES:
         raise ValueError(f"course must be one of {COURSES}.")
     corpus = tuple(
-        recipe for recipe in RECIPES
+        public_recipe_copy(recipe) for recipe in RECIPES
         if is_public_recipe(recipe) and (course is None or classify_recipe(recipe) == course)
     )
     frequencies = tuple(
