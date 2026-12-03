@@ -11,6 +11,7 @@ PUBLIC_FILES = frozenset({
     "recipe_corpus.py", "recipe_logic.py", "public_corpus.py",
     "public_release_check.py", "requirements.txt", "retrieval_eval.py",
     "tests/test_app_smoke.py", "tests/test_data_pipeline.py",
+    "postgres_catalog.py", "tests/test_postgres_catalog.py",
     "tests/test_recipe_logic.py", "tests/test_public_isolation.py",
 })
 
