@@ -3,8 +3,12 @@
 ## Inputs and schema
 
 Inspected the three local files supplied by the user as replacements for the
-referenced `/mnt/data/*(1).csv` paths. The original attachment bytes were not
-available for hash comparison; this audit applies to the local hashes below.
+referenced `/mnt/data/*(1).csv` paths. The user has now clarified that the
+dataset was provided by their school for coursework. The exact course,
+original publisher/source, dataset terms and license document have not yet
+been supplied, so this provenance statement is user-reported rather than
+independently verified. The original attachment bytes were not available for
+hash comparison; this audit applies to the local hashes below.
 
 | Split | Rows | Bytes | Valid | Rejected |
 |---|---:|---:|---:|---:|
@@ -51,16 +55,21 @@ The 106 dev/test shared titles must be grouped/excluded before a future benchmar
 
 ## Licensing and acceptance decision
 
-No license/source file was present in the data directory. A targeted search of
-adjacent course notebooks did not establish redistribution terms. The user
-confirmed the source/license is unknown and requested that original data stay
-private and the public provenance display show only dish names.
+The user reports that the dataset was provided by their school for coursework.
+This identifies the immediate provenance at a high level, but the exact course,
+school data-use notice, original dataset publisher and applicable license or
+terms have not yet been verified from a primary document. School-provided
+coursework data may be restricted to study or assessment and does not
+automatically permit public hosting, redistribution, commercial use or
+transmission to a third-party API.
 
 The implementation applies title-only display and blocks sending external data
 to Groq. These controls do not independently establish usage rights. **Data
-activation and redistribution remain blocked pending verified source terms.**
-No license is inferred from filenames, related repositories or a code license.
-No raw CSV or recipe content has been uploaded to GitHub by this change.
+activation and public redistribution remain blocked pending review of the
+school/course data-use terms and any original dataset license.** No license is
+inferred from filenames, related repositories or a code license. No raw CSV or
+recipe content has been uploaded to GitHub by this change.
+
 The active fallback is still 16 curated records; the real corpus has not yet
 been expanded. Code supports gated expansion and synthetic integration tests.
 
