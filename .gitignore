@@ -17,3 +17,22 @@ data/bundles/
 Cooking_Dataset/
 *.csv
 data/rights.local.json
+
+# Defense in depth; CI rejects unreviewed files even if force-added.
+private/
+school_data/
+bundles/
+indexes/
+embeddings/
+*.jsonl
+*.parquet
+*.faiss
+*.npy
+*.npz
+*.pkl
+*.pickle
+*.sqlite*
+*.db
+*.zip
+*.csv.*
+*rights.local.json

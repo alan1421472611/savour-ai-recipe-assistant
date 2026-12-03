@@ -1,62 +1,61 @@
-# Acceptance report — 2026-12-03
+# Public demo acceptance — 2026-12-03
 
-## Data audit
+## Implemented scope
 
-PASS: all 165,045 supplied local records audited and split hashes recorded.
-Two empty ingredient arrays rejected. Same-title leakage checks leave 76,127
-training candidates before curated-seed exclusion. No original raw records are
-committed. See DATA_AUDIT_REPORT.md and data/audit.json.
+Option A: anyone with the link may visit the planned Streamlit portfolio demo.
+The public corpus is 24 newly authored, AI-assisted recipe sketches with explicit
+CC0-1.0 provenance/attribution. All previous seed descriptions were replaced;
+eight new sketches expand coverage without importing school data.
 
-## Ingestion and privacy
+The public application has no private bundle activation path. Public BM25 and
+reranking require exact approved corpus fields. Groq validates and reconstructs
+public evidence before client creation and also defaults off at its entry point.
+Private titles/text are excluded, including records with removed/forged labels.
+Stored page results are checked before rendering. Search/evidence display shows
+public attribution and license. Streamlit static serving is explicitly off.
 
-IMPLEMENTED: strict schema/JSON validation, deterministic train-only selection,
-held-out title/body/content exclusions, rights record bound to input hashes,
-bundle checksum/row validation, visible curated fallback, no course guessing,
-and BM25 postings for expanded retrieval.
+Offline audit, strict train-only selection, input-bound review and checksum
+validation remain available as local tools. Private bundles now prohibit public
+display/external generation and cannot be written into the app or Git checkouts.
+No private embeddings/indexes or derived corpus downloads were produced.
 
-External recipe text is not displayed or downloadable through the app. Its
-public display is title-only, and external evidence is rejected before any Groq
-client is constructed. Raw CSVs and private bundles remain ignored by Git.
+## Rights block
 
-BLOCKED: production ingestion and corpus expansion. Source/license is unknown;
-title-only display and a private GitHub repository do not establish usage rights.
-The actual fallback remains 16 curated records. A candidate count is not a
-deployed record count. No fabricated license or placeholder grant is accepted.
+School/course license evidence has not been supplied. All 165,045 school records
+remain private/offline and unavailable to the public app/Groq. Demonstration or
+non-commercial intent does not remove this block. Any later public school-data
+proposal needs actual hosting/display permission and a separate reviewed change.
 
-## Automated checks
+The prior aggregate audit is retained without recipe text/titles. Its 76,127
+candidate count is not a public corpus count. This revision does not repeat the
+school-data audit or claim independent verification of its original attachment
+bytes. No held-out school-data relevance metrics are claimed.
 
-- Local Python 3.11.9 compilation: PASS.
-- Core retrieval and data-pipeline tests: 41 PASS (26 existing + 15 ingestion).
-- Reproducible bundle tests use original synthetic fixtures only, never the
-  unknown-license CSVs.
-- Expanded retrieval test uses 5,000 synthetic records; this verifies functional
-  behavior, not real-corpus relevance or hosting capacity.
-- 13 development regression queries: PASS (top-1/hit@3/MRR@3 all 1.0 on curated
-  data only). These are not independent held-out accuracy estimates.
-- Full GitHub CI on Python 3.12.16: PASS, 46/46 tests, including 5 application
-  smoke/privacy tests. Ruff, compilation and all 13 regression queries PASS.
-- Dependency audit in that same CI environment: no known vulnerabilities found.
-- Evidence: [Quality checks run 47038462896](https://github.com/alan1421472611/savour-ai-recipe-assistant/actions/runs/47038462896),
-  tested code commit `d62117c89072fcd916993a88e66375861d4f6e46`.
-- The first local dependency download failed a checksum check. A fresh download
-  with integrity checks retained succeeded. Local Ruff and compilation PASS;
-  the five Windows page/privacy tests also PASS with normal local permissions
-  after a restricted run stalled. The completed Linux CI is the full-suite result.
+## Validation contract
 
-## Deployment review
+CI runs the reviewed-file inventory, Ruff, compilation, the unit/application
+suite, 13 public-corpus development regression queries and pip-audit. Isolation
+tests cover a mistakenly configured private path, private title/text exclusion,
+5,000 injected private fixtures, forged license/split metadata, modified public
+text, default-off generation and mocked outbound evidence reconstruction.
+All data-pipeline tests use newly authored synthetic fixtures, not school CSVs.
 
-Reviewed remote-path availability, private artifact provisioning, restart-based
-activation, cold-start index memory/latency, dependency drift and rollback.
-Deployment instructions and official references are in DATA_PIPELINE.md.
+See PR #5 checks for exact commit SHA, completed run links and final counts.
+Historical 46-test results on the old title-only design do not validate this
+revision. No real Groq call or user's key is needed for these checks. Dependency
+audit results apply only to the environment and time of the actual CI run.
 
-Not verified: Streamlit Cloud deployment of this revision, server logs,
-browser/mobile visual acceptance, full-corpus host performance, or real LLM calls.
-No Groq API key was configured or exposed. Retrieval works without one.
+## Release status and remaining checks
 
-## Release decision
+Keep PR #5 draft/unmerged. This work does not merge or deploy. CI has no deployment
+step and does not upload data artifacts. Do not connect the draft branch to live
+auto-deployment before review. Source-controlled settings were reviewed; the
+existing Streamlit Cloud deployment branch, entry point, Python version, remote
+secrets, mounts/files and actual opt-in state have not been verified or changed.
+The prior chat reported an enabled cloud Groq switch; this PR does not confirm
+that it is currently off on the live service.
 
-Code can be reviewed independently. Keep the CSV import disabled until source
-terms are verified. Do not claim that the live site has been expanded or that
-this dataset achieved measured retrieval accuracy. Future held-out evaluation
-needs independent labels and isolation of dev/test's 106 shared titles.
-
+Still unverified: live cloud deployment of this revision, browser/mobile visual
+acceptance, real Groq output and provider-side quota settings. No claim is made
+that the live demo already contains these 24 records. Later deployment must
+confirm only approved public files are present and keep Groq disabled by default.

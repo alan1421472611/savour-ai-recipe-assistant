@@ -46,9 +46,9 @@ class AppSmokeTests(unittest.TestCase):
         self.assertGreaterEqual(len(app.metric), 3)
         self.assertGreaterEqual(len(app.expander), 3)
         info_messages = [str(item.value) for item in app.info]
-        self.assertTrue(any("GROQ_API_KEY" in message for message in info_messages))
+        self.assertTrue(any("Optional AI generation" in message for message in info_messages))
 
-    def test_recipe_search_hides_imported_text(self):
+    def test_recipe_search_excludes_private_titles_and_text(self):
         app_path = Path(__file__).resolve().parents[1] / "app.py"
         imported = {"title": "Synthetic Saffron Bowl", "course": None, "split": "train",
                     "ingredients": "PRIVATE_INGREDIENT_SENTINEL saffron",
@@ -59,8 +59,9 @@ class AppSmokeTests(unittest.TestCase):
             app.text_input[0].set_value("saffron")
             app.button[1].click().run()
             self.assertEqual(len(app.exception), 0)
-            self.assertTrue(any(item.label == imported["title"] for item in app.expander))
+            self.assertFalse(any(item.label == imported["title"] for item in app.expander))
             displayed = " ".join(str(item.value) for kind in (app.text, app.markdown, app.caption) for item in kind)
+            self.assertNotIn(imported["title"], displayed)
             self.assertNotIn("PRIVATE_INGREDIENT_SENTINEL", displayed)
             self.assertNotIn("PRIVATE_STEPS_SENTINEL", displayed)
         recipe_logic.clear_bm25_index_cache()
@@ -69,7 +70,7 @@ class AppSmokeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "cannot be sent"):
             generate_grounded_menu(
                 "Synthetic query", {"Starter": [{"split": "train"}], "Main": [], "Dessert": []},
-                "unused-placeholder", "unused-model",
+                "unused-placeholder", "unused-model", public_demo_enabled=True,
             )
 
 

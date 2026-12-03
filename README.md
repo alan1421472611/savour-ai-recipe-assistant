@@ -1,110 +1,91 @@
-# Savour AI — Course-aware Recipe Intelligence
+# Savour AI
 
-A portfolio MVP demonstrating course-aware retrieval-augmented menu generation.
+A publicly accessible Streamlit portfolio demo of course-aware recipe retrieval
+and optional grounded menu generation. Anyone with the demo link can visit.
+This is a portfolio demonstration, with no payments or user accounts.
 
-## Features
-- Parses course phrases in colon-labelled, dash-labelled, and suffix-labelled prompts.
-- Removes common English stopwords and generic prompt filler before retrieval.
-- Runs BM25 over a separately filtered Starter, Main, and Dessert corpus. A result from another course is never used as a fallback.
-- Applies a transparent second-stage lexical reranker using query coverage, title match, and normalized BM25.
-- Displays course-specific evidence and separate BM25 / hybrid ranking scores.
-- Optionally generates a grounded menu through Groq Structured Outputs.
-- Validates the generated JSON structure, course-specific source ID, and exact recipe title before displaying model output.
-- Works without an API key for retrieval and reranking.
+## Public corpus and private coursework data
 
-## Hosted corpus and scope
-The default fallback contains **16 curated demonstration recipes**. The audited external CSVs total 165,045 rows; 76,127 train candidates survive conservative split isolation and deduplication before seed-title exclusion. The user reports the data was provided by their school for coursework, but the exact course data-use notice and original dataset terms have not yet been verified. The data is **not activated or redistributed**. No corpus expansion or updated live deployment is claimed.
+The public app searches **24 project-original, AI-assisted recipe sketches**.
+Their text was newly written for this project; source, per-record attribution,
+stable IDs and the CC0-1.0 dedication are documented in [PUBLIC_CORPUS.md](PUBLIC_CORPUS.md).
+The previous 16 seed descriptions were replaced and eight new sketches added.
+These are concise retrieval examples rather than tested, fully specified recipes.
 
-See [data audit](DATA_AUDIT_REPORT.md) and [reproducible ingestion](DATA_PIPELINE.md). A reviewed, checksum-validated train-only bundle can expand retrieval through `SAVOUR_CORPUS_DIR` after rights review. External records appear as titles only in Recipe search, never expose source recipe text, and cannot be sent to Groq. Unlabelled recipes stay out of course menus. Raw CSVs and private bundles are ignored by Git.
+The school-provided **165,045-row dataset remains private/offline**. No school
+CSV, title, ingredient/instruction text, embedding, index, derived corpus bundle
+or downloadable copy belongs in this repository or on the public app host.
+Non-commercial/demo intent is not a grant of redistribution or hosting rights.
+The actual school/course and original source terms have not been supplied.
+Public hosting/display of that dataset remains blocked pending explicit rights
+evidence and a separate reviewed change. This PR cannot activate it.
 
-## Architecture
-1. Input validation and course-intent extraction (recipe_logic.py).
-2. Stopword-filtered query construction.
-3. Independent BM25 retrieval over each course's own recipe subset, with cached corpus token frequencies and document-frequency statistics for repeat queries.
-4. Course-aware lexical reranking:
-   - 50% query-term coverage
-   - 30% title-term match
-   - 20% normalized BM25 score
-5. Optional Groq generation with strict JSON schema output.
-6. Post-generation validation: every source ID must exist in the matching course, and the generated dish title must exactly match that source's title. If a course has no evidence, the model must return a null source ID and the UI will not invent a dish.
-
-Hybrid scores are ranking signals, **not probabilities or accuracy percentages**. The reranker is deterministic and lexical, not a neural cross-encoder. The generated summary is still model-written prose; citation and title checks do not prove every sentence is factually correct, so review it before relying on it.
+The public application does not load `SAVOUR_CORPUS_DIR` or import the offline
+loader. BM25 and the reranker admit only exact matches to the approved public
+corpus. Groq revalidates and reconstructs evidence from that same immutable
+corpus before creating a client. Changing a record's split/license label cannot
+authorize it. Offline audit/build tools are described in [DATA_PIPELINE.md](DATA_PIPELINE.md).
 
 ## Run locally
-Python 3.10+ recommended.
 
-~~~bash
-python -m venv .venv
-# Windows PowerShell
-.venv\\Scripts\\Activate.ps1
-# macOS/Linux
-source .venv/bin/activate
+Use Python 3.12 (matching CI), install `requirements.txt`, then run:
 
-pip install -r requirements.txt
+```sh
 streamlit run app.py
-~~~
+```
 
-## Configure Groq (optional)
-Copy .streamlit/secrets.example.toml to .streamlit/secrets.toml locally, replace the placeholder key, and never commit the real secrets.toml file:
+No API key is needed for retrieval. The public demo defaults to
+`GROQ_PUBLIC_DEMO_ENABLED = "false"`; the generation function also defaults off.
+No real API key is supplied, configured, printed or needed by CI. Optional
+future Groq enablement requires a separately managed server-side credential
+and explicit owner opt-in. When enabled, only the visitor's brief and approved
+public evidence are transmitted. Never enter school data or sensitive text in
+the public prompt. Tests use mocks and make no real Groq calls.
 
-~~~toml
-GROQ_API_KEY = "your-new-key"
-GROQ_MODEL = "openai/gpt-oss-120b"
-GROQ_PUBLIC_DEMO_ENABLED = "false"
-~~~
+## What the demo does
 
-For Streamlit Community Cloud, open App settings → Secrets and add the same TOML values. Do not send API keys through chat or place them in source files. If an old key was exposed, revoke it and use a newly generated key.
+- Parse Starter/Main/Dessert preferences from an English-language brief.
+- Retrieve public recipes with course-filtered BM25 and cached term postings.
+- Rerank with query coverage, title overlap and normalized BM25.
+- Show public recipe evidence, attribution and license in the interface.
+- Optionally validate Groq structured output against exact course citations.
 
-The default model is openai/gpt-oss-120b, which supports Groq strict structured outputs. The former default llama-3.3-70b-versatile was deprecated for free/developer usage with a shutdown date of 16 August 2026. If a legacy model is configured, the app falls back to the current default.
+The reranker is lexical. Semantic embeddings, neural reranking and a larger
+licensed collection are not implemented by this change. No held-out school-data
+quality metrics are claimed. The 13 development queries are regression checks.
 
-Public Groq generation is disabled by default, even when an API key is present. Set GROQ_PUBLIC_DEMO_ENABLED = "true" only when you intentionally want anyone who can access the app to consume your Groq quota. This demo has no global authentication or global request-rate limiter, so use a key with appropriate limits and monitor usage. If the opt-in remains false, BM25 and reranking still work without an LLM call.
+## Checks
 
-## Tests and quality checks
-Run the independent logic tests:
-
-~~~
+```sh
+python public_release_check.py
+ruff check --select E4,E7,E9,F .
 python -m unittest discover -s tests -v
 python retrieval_eval.py
-~~~
+pip-audit
+```
 
-The GitHub Actions quality workflow runs:
-- Ruff lint checks
-- Python syntax compilation
-- Unit and regression tests, including Streamlit app smoke and form-submission tests
-- A 13-query development regression set covering Starter, Main, and Dessert (not held-out dataset accuracy)
-- pip-audit dependency vulnerability scanning
+CI also compiles the application modules. It rejects files outside the reviewed
+public release inventory, including force-added data, indexes and secrets.
+Tests cover private-path isolation, excluded private titles/text, evidence
+tampering, mocked outbound payloads and disabled-by-default generation.
+See [ACCEPTANCE_REPORT.md](ACCEPTANCE_REPORT.md) and the PR's current checks.
 
-Dependabot checks Python dependencies and GitHub Actions weekly.
+## Deployment settings and release status
 
-See AUDIT_REPORT.md for the deep technical review and prioritized remaining gaps, and ACCEPTANCE_REPORT.md for verified checks and manual deployment acceptance steps.
+Target: public Streamlit Community Cloud, entry point `app.py`, Python 3.12.
+Static file serving is explicitly disabled. There are no data downloads,
+remote corpus fetches, uploads, private mounts or ingestion startup commands.
+Only reviewed repository files may be present on the public host; ignore rules
+are an additional guard, not permission to upload private files.
 
-## Acceptance checklist
-- [ ] App loads from the deployed Streamlit URL.
-- [ ] Blank, too-short, overlong, and non-English-only prompts receive clear validation feedback.
-- [ ] Colon-, dash-, and suffix-labelled course phrases are parsed correctly.
-- [ ] The sample brief returns:
-  - Starter: Classic Chicken Noodle Soup
-  - Main: Chicken Alfredo Pasta
-  - Dessert: Chocolate Fudge Cake
-- [ ] Each course retrieves only recipes carrying that course's metadata.
-- [ ] A course with no matching recipe stays empty; it never receives another course's result.
-- [ ] Generic stopwords such as a do not appear in matched terms.
-- [ ] Hybrid scores and BM25 scores are displayed separately.
-- [ ] Without a Groq key, retrieval still works and the app explains how to configure generation.
-- [ ] With a Groq key but without GROQ_PUBLIC_DEMO_ENABLED, the app does not call Groq.
-- [ ] With both a key and explicit public opt-in, Groq generation is attempted.
-- [ ] With Groq configured, strict JSON output is validated against the source IDs and exact recipe titles for each course.
-- [ ] Groq errors and malformed citations do not replace verified retrieval evidence.
-- [ ] Streamlit Cloud deployment completes without startup errors.
-- [ ] Browser visual and mobile interaction checks are completed manually.
+Keep PR #5 draft and unmerged while reviewing. This task does not merge or
+deploy. Do not connect the draft branch to a live auto-deploy service. CI is
+read-only and contains no deployment step, credentials or artifacts containing
+corpus data. A later release must verify the actual cloud branch, entry point,
+Python version, files/mounts, static setting and Groq opt-in. Remote Streamlit
+settings and existing secrets are not changed or verified by this PR.
 
-## Deployment
-Deploy app.py from the repository root on Streamlit Community Cloud. Keep requirements.txt at the repository root. Configure secrets through Streamlit App Settings. Commits to the connected GitHub branch trigger app updates automatically.
-
-## Limitations
-- English-language, curated 16-recipe demonstration corpus.
-- No authentication, user profiles, persistence, or payments.
-- No nutrition calculation, allergen verification, or medical dietary advice.
-- Recipe classification is explicit metadata in this curated corpus; future imported datasets need their own reliable course labels.
-- The reranker is lexical, not a learned cross-encoder; no retrieval-quality benchmark against human relevance labels has been run.
-- Source ID/title validation prevents cross-course and fabricated-source citations, but does not semantically verify every generated summary sentence.
+Limitations: small English corpus; no nutrition/allergen guarantees, no user
+accounts or saved history, no global authentication/rate limiting for optional
+Groq usage. Citation validation does not verify every generated summary claim.
+Check ingredients and safe cooking guidance before preparing any dish.

@@ -1,4 +1,4 @@
-"""Load only an explicitly configured, validated train-only corpus bundle."""
+"""Private offline experiment loader. Never imported by the public app."""
 import json
 from pathlib import Path
 
@@ -15,8 +15,10 @@ def load_bundle(directory):
     if not isinstance(hashes, dict) or set(hashes) != set(SPLITS):
         raise ValueError("Missing split provenance.")
     validate_rights(manifest.get("rights"), hashes)
-    if manifest.get("public_display") != "title_only" or manifest.get("external_generation") is not False:
-        raise ValueError("Imported corpus must retain title-only, no-external-generation privacy.")
+    if (manifest.get("usage") != "private_offline_only"
+            or manifest.get("public_display") is not False
+            or manifest.get("external_generation") is not False):
+        raise ValueError("Private bundles must prohibit public display and external generation.")
     payload = json.loads(raw)
     if payload.get("schema_version") != SCHEMA_VERSION or not isinstance(payload.get("records"), list):
         raise ValueError("Invalid corpus schema.")

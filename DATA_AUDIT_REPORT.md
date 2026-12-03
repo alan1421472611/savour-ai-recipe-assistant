@@ -1,4 +1,8 @@
-# CSV data audit — 2026-12-03
+# Prior private CSV data audit — 2026-12-03
+
+Historical aggregate audit; not rerun in the public-isolation revision.
+Public app decision: school data stays private/offline, including all titles.
+The public corpus is 24 separately authored sketches; see PUBLIC_CORPUS.md.
 
 ## Inputs and schema
 
@@ -63,15 +67,14 @@ coursework data may be restricted to study or assessment and does not
 automatically permit public hosting, redistribution, commercial use or
 transmission to a third-party API.
 
-The implementation applies title-only display and blocks sending external data
-to Groq. These controls do not independently establish usage rights. **Data
-activation and public redistribution remain blocked pending review of the
-school/course data-use terms and any original dataset license.** No license is
-inferred from filenames, related repositories or a code license. No raw CSV or
-recipe content has been uploaded to GitHub by this change.
-
-The active fallback is still 16 curated records; the real corpus has not yet
-been expanded. Code supports gated expansion and synthetic integration tests.
+The public application no longer loads any private bundle or displays school
+titles. Its approved public corpus contains 24 newly authored recipe sketches.
+The 165,045 school records and all recipe-level derivatives stay private/offline.
+School/course hosting and public-display rights have not been supplied; public
+use remains blocked. A local audit or non-commercial demo purpose is not a grant.
+No school CSV, recipe text, title list, embeddings, indexes or derived bundles
+are committed by this revision. Input fingerprints and aggregates below are
+historical audit evidence, not a public data release or permission record.
 
 ## Input fingerprints
 
@@ -83,3 +86,4 @@ test  9ae9a7eca023033c6e48c75e511931def23b33951ec578807bd46e030aba434c
 
 `data/audit.json` is the machine-readable audit. See `DATA_PIPELINE.md` for
 reproduction, manifest requirements, privacy controls and deployment implications.
+

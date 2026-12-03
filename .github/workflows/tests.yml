@@ -2,7 +2,7 @@ name: Quality checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, codex/safe-recipe-ingestion]
   pull_request:
     branches: [main]
 
@@ -11,6 +11,7 @@ permissions:
 
 jobs:
   quality:
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -23,13 +24,15 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install ruff pip-audit
+      - name: Public release inventory
+        run: python public_release_check.py
       - name: Lint
-        run: ruff check --select E4,E7,E9,F app.py generation.py recipe_logic.py recipe_corpus.py data_pipeline.py retrieval_eval.py tests
+        run: ruff check --select E4,E7,E9,F app.py generation.py recipe_logic.py public_corpus.py public_release_check.py recipe_corpus.py data_pipeline.py retrieval_eval.py tests
       - name: Compile
-        run: python -m py_compile app.py generation.py recipe_logic.py recipe_corpus.py data_pipeline.py retrieval_eval.py
+        run: python -m py_compile app.py generation.py recipe_logic.py public_corpus.py public_release_check.py recipe_corpus.py data_pipeline.py retrieval_eval.py
       - name: Unit tests
         run: python -m unittest discover -s tests -v
-      - name: Golden-set retrieval evaluation
+      - name: Public-corpus development regression queries
         run: python retrieval_eval.py
       - name: Dependency vulnerability audit
         run: pip-audit

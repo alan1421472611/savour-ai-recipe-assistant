@@ -2,6 +2,7 @@ import os
 
 import streamlit as st
 from generation import generate_grounded_menu
+from public_corpus import is_public_recipe
 
 from recipe_logic import (
     COURSES,
@@ -61,7 +62,7 @@ with st.sidebar:
     st.caption("Retrieval: course-filtered BM25")
     st.caption("Reranking: lexical hybrid")
     st.caption("Generation: Groq Structured Outputs")
-    st.caption(f"Corpus: {len(RECIPES)} recipes ({CORPUS_STATUS['imported_records']} imported train records)")
+    st.caption(f"Corpus: {len(RECIPES)} project-original public recipes")
 
 if CORPUS_STATUS["error"]:
     st.warning(CORPUS_STATUS["error"])
@@ -137,6 +138,7 @@ with tab1:
                             result["course_results"],
                             api_key,
                             model,
+                            public_demo_enabled=generation_enabled,
                         )
                     except Exception:
                         generation_error = (
@@ -161,6 +163,12 @@ with tab1:
                 st.session_state.pop("result", None)
 
     saved = st.session_state.get("result")
+    if saved and any(
+        not is_public_recipe(item)
+        for items in saved["retrieval"]["course_results"].values() for item in items
+    ):
+        st.session_state.pop("result", None)
+        saved = None
     if saved:
         result = saved["retrieval"]
         st.markdown("---")
@@ -192,14 +200,12 @@ with tab1:
             st.info("No recipe evidence was retrieved, so the LLM was not called. Try a different brief.")
         elif not saved["llm_configured"]:
             st.info(
-                "Verified BM25 retrieval and reranking are available. Add GROQ_API_KEY "
-                "in Streamlit App Settings → Secrets to configure optional generation."
+                "Public recipe retrieval is ready. Optional AI generation is currently unavailable."
             )
         elif not saved["generation_enabled"]:
             st.info(
                 "Groq generation is disabled by default to protect the app owner from "
-                "unexpected public API usage. The owner can explicitly enable it with "
-                "GROQ_PUBLIC_DEMO_ENABLED = true in Streamlit Secrets."
+                "unexpected public API usage. You can still explore the recipe evidence below."
             )
         else:
             st.info("AI generation was not run for this request.")
@@ -221,11 +227,11 @@ with tab1:
                     left.metric("Hybrid score", f"{item['rerank_score']:.3f}")
                     right.metric("BM25 score", f"{item['bm25_score']:.3f}")
                     st.caption("Matched terms: " + (", ".join(item["matched_terms"]) or "none"))
-                    if item.get("split") != "train":
-                        st.write("**Ingredients**")
-                        st.write(item["ingredients"])
-                        st.write("**Preparation**")
-                        st.write(item["steps"])
+                    st.write("**Ingredients**")
+                    st.write(item["ingredients"])
+                    st.write("**Preparation sketch**")
+                    st.write(item["steps"])
+                    st.caption(item["attribution"] + " · " + item["license"])
 
         with st.expander("View course query parsing"):
             for course, query in result["course_queries"].items():
@@ -253,10 +259,13 @@ with tab3:
         "Savour AI demonstrates course-aware retrieval-augmented menu generation: "
         "intent parsing, BM25 candidate retrieval, hybrid reranking, and optional Groq generation."
     )
-    st.write(f"**Corpus:** {len(RECIPES)} recipes, including {CORPUS_STATUS['imported_records']} imported training records.")
+    st.write(f"**Corpus:** {len(RECIPES)} project-original public recipe sketches (CC0-1.0).")
     st.write(
-        "External data requires reviewed redistribution rights and a validated training-only bundle. "
-        "Recipes without a verified course are searchable in Recipe search, but excluded from menu courses."
+        "Recipe text was newly authored for Savour AI with AI assistance. "
+        "School coursework data is private/offline and is unavailable to this demo or Groq."
+    )
+    st.markdown(
+        "[Corpus provenance and permissions](https://github.com/alan1421472611/savour-ai-recipe-assistant/blob/codex/safe-recipe-ingestion/PUBLIC_CORPUS.md)"
     )
     st.write(
         "**Limitations:** English prompts, no user accounts or saved history, no nutrition "
@@ -265,8 +274,8 @@ with tab3:
     st.write("Always verify allergens, dietary claims, and food safety before cooking.")
 
 with tab4:
-    st.markdown("### Search all available recipes")
-    st.caption("Includes recipes without course labels. This search does not call an AI service.")
+    st.markdown("### Search public demo recipes")
+    st.caption("Only project-original public recipes are searched. This search does not call an AI service.")
     with st.form("recipe_search_form"):
         query = st.text_input("Ingredients or dish", max_chars=240)
         search_submitted = st.form_submit_button("Search recipes")
@@ -277,11 +286,10 @@ with tab4:
         for item in matches:
             with st.expander(item["title"]):
                 st.caption("Course: " + (item.get("course") or "Unlabelled"))
-                if item.get("split") == "train":
-                    st.caption("Recipe title only. Source recipe text is private.")
-                else:
-                    st.text(item["ingredients"])
-                    st.text(item["steps"])
+                st.text(item["ingredients"])
+                st.text(item["steps"])
+                st.caption(item["attribution"] + " · " + item["license"])
+
 
 st.caption("SAVOUR AI · Portfolio MVP · Verify allergens and food safety before cooking.")
 

@@ -193,6 +193,17 @@ def validate_rights(rights, hashes):
         raise ValueError("Rights review does not match the three input hashes.")
 
 
+def private_output_path(output):
+    """Keep private reports/bundles outside the app tree and any Git checkout."""
+    output = Path(output).resolve()
+    app_root = Path(__file__).resolve().parent
+    if output == app_root or app_root in output.parents:
+        raise ValueError("Private output must be outside the public app/repository.")
+    if any((parent / ".git").exists() for parent in (output, *output.parents)):
+        raise ValueError("Private output cannot be placed in a Git checkout.")
+    return output
+
+
 def build_bundle(report, recipes, rights, output):
     hashes = {split: report["splits"][split]["sha256"] for split in SPLITS}
     validate_rights(rights, hashes)
@@ -211,10 +222,10 @@ def build_bundle(report, recipes, rights, output):
     manifest = {
         "schema_version": SCHEMA_VERSION, "records": len(records),
         "corpus_sha256": digest(data), "input_sha256": hashes, "rights": rights,
-        "public_display": "title_only", "external_generation": False,
+        "usage": "private_offline_only", "public_display": False, "external_generation": False,
         "policy": "train-only; heldout title/body/content exclusion; no inferred courses",
     }
-    output = Path(output)
+    output = private_output_path(output)
     if output.exists():
         raise ValueError("Output already exists; use a new versioned directory.")
     output.mkdir(parents=True)
@@ -242,8 +253,9 @@ def main(argv=None):
                 raise ValueError("build requires --output")
             manifest = build_bundle(report, recipes, rights, args.output)
             report.update(import_status="built", built_records=manifest["records"])
-        args.report.parent.mkdir(parents=True, exist_ok=True)
-        args.report.write_bytes(json_bytes(report))
+        report_path = private_output_path(args.report)
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        report_path.write_bytes(json_bytes(report))
     except (ValueError, OSError, csv.Error) as exc:
         parser.exit(2, f"Data pipeline refused the request: {exc}\n")
 

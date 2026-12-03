@@ -112,6 +112,19 @@ class DataPipelineTests(unittest.TestCase):
         records, _ = load_bundle(one)
         self.assertTrue(all(item["split"] == "train" and item["course"] is None for item in records))
 
+    def test_private_bundle_cannot_be_written_inside_public_tree(self):
+        report, selected = inspect(self.paths)
+        output = Path(__file__).resolve().parents[1] / "data" / "denied-private"
+        with self.assertRaisesRegex(ValueError, "outside the public"):
+            build_bundle(report, selected, self.rights(report), output)
+        self.assertFalse(output.exists())
+
+    def test_private_manifest_prohibits_display_and_external_generation(self):
+        _, manifest = load_bundle(self.build())
+        self.assertEqual(manifest["usage"], "private_offline_only")
+        self.assertIs(manifest["public_display"], False)
+        self.assertIs(manifest["external_generation"], False)
+
     def test_output_cannot_overwrite_existing_bundle(self):
         output = self.build()
         report, selected = inspect(self.paths)
@@ -136,23 +149,23 @@ class DataPipelineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             load_bundle(output)
 
-    def test_imported_unknown_course_searchable_but_never_guessed(self):
+    def test_private_records_excluded_from_public_search_and_courses(self):
         records, _ = load_bundle(self.build())
         imported = {**records[0], "title": "Synthetic Chicken Soup"}
         self.assertIsNone(recipe_logic.classify_recipe(imported))
         with patch.object(recipe_logic, "RECIPES", [*recipe_logic.CURATED_RECIPES, imported]):
             recipe_logic.clear_bm25_index_cache()
-            self.assertEqual(recipe_logic.bm25_search("saffron")[0]["title"], imported["title"])
+            self.assertEqual(recipe_logic.bm25_search("saffron"), [])
             self.assertEqual(recipe_logic.bm25_search("saffron", course="Starter"), [])
 
-    def test_expanded_synthetic_corpus_retrieval_and_stable_ties(self):
+    def test_large_private_corpus_cannot_enter_public_index(self):
         synthetic = [{"title": f"Synthetic meal {index}", "ingredients": f"token{index}",
                       "steps": "Synthetic instruction.", "course": None, "split": "train"}
                      for index in range(5000)]
         with patch.object(recipe_logic, "RECIPES", synthetic):
             recipe_logic.clear_bm25_index_cache()
-            self.assertEqual(recipe_logic.bm25_search("token4099")[0]["title"], "Synthetic meal 4099")
-            self.assertEqual(len(recipe_logic.bm25_search("synthetic", top_k=10)), 10)
+            self.assertEqual(recipe_logic.bm25_search("token4099"), [])
+            self.assertEqual(recipe_logic.bm25_search("synthetic", top_k=10), [])
 
 
 if __name__ == "__main__":

@@ -3,12 +3,15 @@ import json
 from openai import OpenAI
 
 from recipe_logic import COURSES, menu_response_format, validate_generated_menu
+from public_corpus import public_evidence
 
 
-def generate_grounded_menu(prompt, course_results, api_key, model):
+def generate_grounded_menu(prompt, course_results, api_key, model, *, public_demo_enabled=False):
     """Call Groq, parse JSON, and reject unsupported or cross-course citations."""
-    if any(item.get("split") == "train" for items in course_results.values() for item in items):
-        raise ValueError("Imported recipes cannot be sent to an external generation service.")
+    # Validate and reconstruct before constructing any external client.
+    course_results = public_evidence(course_results)
+    if public_demo_enabled is not True:
+        raise ValueError("Public Groq generation is disabled by default.")
     client = OpenAI(
         api_key=api_key,
         base_url="https://api.groq.com/openai/v1",

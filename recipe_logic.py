@@ -4,48 +4,19 @@ This module intentionally has no Streamlit or network dependency so core logic
 can be tested deterministically in CI.
 """
 import math
-import os
 import re
 import time
 import heapq
 from collections import Counter
 from functools import lru_cache
+from public_corpus import PUBLIC_RECIPES, is_public_recipe
 
 COURSES = ("Starter", "Main", "Dessert")
 
-CURATED_RECIPES = [
-    {"title":"Classic Chicken Noodle Soup","course":"Starter","ingredients":"chicken breast carrot celery onion garlic egg noodles chicken stock parsley","steps":"Simmer chicken with onion, carrot and celery in stock. Shred chicken, add noodles and cook until tender. Finish with parsley."},
-    {"title":"Creamy Tomato Basil Soup","course":"Starter","ingredients":"tomato onion garlic vegetable stock cream basil olive oil","steps":"Soften onion and garlic. Add tomatoes and stock, simmer, blend until smooth and finish with cream and basil."},
-    {"title":"Roasted Pumpkin Soup","course":"Starter","ingredients":"pumpkin onion garlic vegetable stock cream nutmeg olive oil","steps":"Roast pumpkin until tender. Simmer with onion, garlic and stock, blend smooth and season with nutmeg."},
-    {"title":"Lemon Garlic Roast Chicken","course":"Main","ingredients":"chicken thighs lemon garlic rosemary olive oil black pepper salt","steps":"Season chicken with lemon, garlic, rosemary and oil. Roast until cooked through and the skin is golden."},
-    {"title":"Chicken Alfredo Pasta","course":"Main","ingredients":"chicken breast fettuccine parmesan cream garlic butter black pepper","steps":"Cook pasta. Pan-cook seasoned chicken, make a garlic cream and parmesan sauce, then toss with pasta."},
-    {"title":"Herb Grilled Chicken","course":"Main","ingredients":"chicken breast oregano thyme lemon olive oil garlic salad greens","steps":"Marinate chicken with herbs, lemon and oil. Grill until cooked through and serve with salad greens."},
-    {"title":"Mushroom Risotto","course":"Main","ingredients":"arborio rice mushroom onion garlic vegetable stock parmesan butter white wine","steps":"Cook mushrooms and onion. Add rice and gradually stir in warm stock until creamy. Finish with parmesan."},
-    {"title":"Vegetable Lasagna","course":"Main","ingredients":"lasagna sheets zucchini spinach tomato ricotta mozzarella basil","steps":"Layer pasta sheets with tomato sauce, vegetables and cheeses. Bake until bubbling and golden."},
-    {"title":"Chocolate Fudge Cake","course":"Dessert","ingredients":"flour cocoa powder sugar eggs butter milk baking powder dark chocolate","steps":"Mix dry ingredients. Whisk in eggs, milk and melted butter. Bake until set and cover with chocolate ganache."},
-    {"title":"Classic Vanilla Sponge Cake","course":"Dessert","ingredients":"flour sugar eggs butter milk vanilla extract baking powder","steps":"Cream butter and sugar, beat in eggs and vanilla, fold in flour and milk, then bake until springy."},
-    {"title":"Apple Cinnamon Crumble","course":"Dessert","ingredients":"apple cinnamon brown sugar flour oats butter lemon juice","steps":"Toss sliced apples with cinnamon and lemon. Top with an oat, flour, sugar and butter crumble; bake until golden."},
-    {"title":"Lemon Cheesecake","course":"Dessert","ingredients":"cream cheese lemon sugar eggs digestive biscuits butter vanilla","steps":"Press biscuit crumbs and butter into a tin. Beat filling ingredients, pour over base and bake gently until set."},
-    {"title":"Garlic Butter Prawns","course":"Starter","ingredients":"prawns garlic butter lemon parsley chilli olive oil","steps":"Sauté garlic in butter, add prawns and cook until opaque. Finish with lemon, parsley and a little chilli."},
-    {"title":"Greek Salad","course":"Starter","ingredients":"cucumber tomato red onion feta olives oregano olive oil lemon","steps":"Chop vegetables, add feta and olives, then dress with olive oil, lemon and oregano."},
-    {"title":"Vegetable Fried Rice","course":"Main","ingredients":"rice peas carrot spring onion egg soy sauce sesame oil garlic","steps":"Stir-fry vegetables and garlic, add rice, push aside to scramble egg, then season with soy and sesame oil."},
-    {"title":"Berry Yogurt Parfait","course":"Dessert","ingredients":"greek yogurt berries honey granola mint","steps":"Layer Greek yogurt with berries and granola. Drizzle with honey and finish with mint."},
-]
-
+# No environment path, private loader or CSV dependency in public retrieval.
+CURATED_RECIPES = [dict(item) for item in PUBLIC_RECIPES]
 RECIPES = list(CURATED_RECIPES)
-CORPUS_STATUS = {"mode": "curated", "imported_records": 0, "error": None}
-if os.environ.get("SAVOUR_CORPUS_DIR", "").strip():
-    from recipe_corpus import load_bundle
-
-    try:
-        imported, manifest = load_bundle(os.environ["SAVOUR_CORPUS_DIR"])
-        curated_titles = {item["title"].casefold() for item in CURATED_RECIPES}
-        if any(item["title"].casefold() in curated_titles for item in imported):
-            raise ValueError("Imported title overlaps with the curated corpus.")
-        RECIPES.extend(imported)
-        CORPUS_STATUS.update(mode="curated+train", imported_records=len(imported))
-    except (OSError, ValueError, TypeError, KeyError, AttributeError):
-        CORPUS_STATUS["error"] = "The configured data bundle failed validation. Using curated recipes only."
+CORPUS_STATUS = {"mode": "public-original", "imported_records": 0, "error": None}
 
 STOPWORDS = {
     "a", "an", "the", "and", "or", "but", "if", "then", "than", "for", "to",
@@ -173,7 +144,7 @@ def _build_bm25_index(course):
         raise ValueError(f"course must be one of {COURSES}.")
     corpus = tuple(
         recipe for recipe in RECIPES
-        if course is None or classify_recipe(recipe) == course
+        if is_public_recipe(recipe) and (course is None or classify_recipe(recipe) == course)
     )
     frequencies = tuple(
         Counter(tokens(item["title"] + " " + item["ingredients"] + " " + item["steps"]))
@@ -259,6 +230,7 @@ def hybrid_rerank(query, candidates, course, top_k=3):
             isinstance(score, (int, float))
             and math.isfinite(score)
             and score > 0
+            and is_public_recipe(item)
             and classify_recipe(item) == course
         ):
             eligible.append(item)
