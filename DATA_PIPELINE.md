@@ -2,12 +2,16 @@
 
 ## Current status
 
-The three user-supplied local CSVs were audited on 2026-12-03 (Asia/Shanghai).
-They contain 165,045 logical records in total. No original CSV, recipe text,
-private bundle, local path or secret is committed by this change.
-Licensing/source evidence remains unknown. **Production import is blocked.**
-The fallback remains 16 curated records. 76,127 is an eligible training-candidate
-count before curated-title exclusion, not a deployed corpus count.
+The user reports that the three supplied CSVs were provided by their school
+for coursework. The exact course, school data-use notice, original publisher
+and license/terms have not yet been independently verified. The files contain
+165,045 logical records in total. No original CSV, recipe text, private bundle,
+local path or secret is committed by this change.
+
+**Production/public import remains blocked until the applicable school and
+original dataset terms are checked.** The fallback remains 16 curated records.
+76,127 is an eligible training-candidate count before curated-title exclusion,
+not a deployed corpus count.
 
 ## Implementation plan and contract
 
@@ -45,6 +49,12 @@ python data_pipeline.py audit --train /private/train.csv --dev /private/dev.csv 
 recipe titles, source-row identities or absolute local paths.
 
 ## Rights record and build
+
+Before creating a public or production bundle, obtain and review the school's
+data-use notice and the original dataset's license/terms. Check specifically
+whether the terms permit local coursework use, cloud hosting, public display,
+redistribution, commercial/portfolio use, and processing by third-party APIs.
+These are separate permissions; do not infer one from another.
 
 Only after checking the original source terms, create ignored
 `data/rights.local.json` containing these fields with real verified values:
