@@ -13,9 +13,9 @@ A portfolio MVP demonstrating course-aware retrieval-augmented menu generation.
 - Works without an API key for retrieval and reranking.
 
 ## Hosted corpus and scope
-The default fallback contains **16 curated demonstration recipes**. The audited external CSVs total 165,045 rows; 76,127 train candidates survive conservative split isolation and deduplication before seed-title exclusion. Their source/license remains unknown, so they are **not activated or redistributed**. No corpus expansion or updated live deployment is claimed.
+The default fallback contains **16 curated demonstration recipes**. The audited external CSVs total 165,045 rows; 76,127 train candidates survive conservative split isolation and deduplication before seed-title exclusion. The user reports the data was provided by their school for coursework, but the exact course data-use notice and original dataset terms have not yet been verified. The data is **not activated or redistributed**. No corpus expansion or updated live deployment is claimed.
 
-See [data audit](DATA_AUDIT_REPORT.md) and [reproducible ingestion](DATA_PIPELINE.md). A reviewed, checksum-validated train-only bundle can expand retrieval through `SAVOUR_CORPUS_DIR`. External records appear as titles only in Recipe search, never expose source recipe text, and cannot be sent to Groq. Unlabelled recipes stay out of course menus. Raw CSVs and private bundles are ignored by Git.
+See [data audit](DATA_AUDIT_REPORT.md) and [reproducible ingestion](DATA_PIPELINE.md). A reviewed, checksum-validated train-only bundle can expand retrieval through `SAVOUR_CORPUS_DIR` after rights review. External records appear as titles only in Recipe search, never expose source recipe text, and cannot be sent to Groq. Unlabelled recipes stay out of course menus. Raw CSVs and private bundles are ignored by Git.
 
 ## Architecture
 1. Input validation and course-intent extraction (recipe_logic.py).
@@ -36,7 +36,7 @@ Python 3.10+ recommended.
 ~~~bash
 python -m venv .venv
 # Windows PowerShell
-.venv\Scripts\Activate.ps1
+.venv\\Scripts\\Activate.ps1
 # macOS/Linux
 source .venv/bin/activate
 
@@ -50,7 +50,7 @@ Copy .streamlit/secrets.example.toml to .streamlit/secrets.toml locally, replace
 ~~~toml
 GROQ_API_KEY = "your-new-key"
 GROQ_MODEL = "openai/gpt-oss-120b"
-GROQ_PUBLIC_DEMO_ENABLED = "true"
+GROQ_PUBLIC_DEMO_ENABLED = "false"
 ~~~
 
 For Streamlit Community Cloud, open App settings → Secrets and add the same TOML values. Do not send API keys through chat or place them in source files. If an old key was exposed, revoke it and use a newly generated key.
@@ -62,7 +62,7 @@ Public Groq generation is disabled by default, even when an API key is present. 
 ## Tests and quality checks
 Run the independent logic tests:
 
-~~~bash
+~~~
 python -m unittest discover -s tests -v
 python retrieval_eval.py
 ~~~
@@ -108,4 +108,3 @@ Deploy app.py from the repository root on Streamlit Community Cloud. Keep requir
 - Recipe classification is explicit metadata in this curated corpus; future imported datasets need their own reliable course labels.
 - The reranker is lexical, not a learned cross-encoder; no retrieval-quality benchmark against human relevance labels has been run.
 - Source ID/title validation prevents cross-course and fabricated-source citations, but does not semantically verify every generated summary sentence.
-
