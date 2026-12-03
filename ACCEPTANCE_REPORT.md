@@ -33,8 +33,14 @@ deployed record count. No fabricated license or placeholder grant is accepted.
   behavior, not real-corpus relevance or hosting capacity.
 - 13 development regression queries: PASS (top-1/hit@3/MRR@3 all 1.0 on curated
   data only). These are not independent held-out accuracy estimates.
-- Full Streamlit smoke suite, Ruff and dependency audit: pending complete CI
-  execution for this revision. Record the actual run before claiming acceptance.
+- Full GitHub CI on Python 3.12.16: PASS, 46/46 tests, including 5 application
+  smoke/privacy tests. Ruff, compilation and all 13 regression queries PASS.
+- Dependency audit in that same CI environment: no known vulnerabilities found.
+- Evidence: [Quality checks run 47038462896](https://github.com/alan1421472611/savour-ai-recipe-assistant/actions/runs/47038462896),
+  tested code commit `d62117c89072fcd916993a88e66375861d4f6e46`.
+- The first local dependency download failed a checksum check. A fresh download
+  with integrity checks retained succeeded. Local Ruff and compilation PASS;
+  the authoritative full-suite result above is the completed Linux CI run.
 
 ## Deployment review
 
@@ -52,4 +58,3 @@ Code can be reviewed independently. Keep the CSV import disabled until source
 terms are verified. Do not claim that the live site has been expanded or that
 this dataset achieved measured retrieval accuracy. Future held-out evaluation
 needs independent labels and isolation of dev/test's 106 shared titles.
-
