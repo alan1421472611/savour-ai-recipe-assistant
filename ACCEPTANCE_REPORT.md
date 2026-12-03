@@ -1,65 +1,61 @@
-# Savour AI — Acceptance Report
+# Public demo acceptance — 2026-12-03
 
-Date: 2026-12-03
+## Implemented scope
 
-## Repository state
+Option A: anyone with the link may visit the planned Streamlit portfolio demo.
+The public corpus is 24 newly authored, AI-assisted recipe sketches with explicit
+CC0-1.0 provenance/attribution. All previous seed descriptions were replaced;
+eight new sketches expand coverage without importing school data.
 
-- Repository: alan1421472611/savour-ai-recipe-assistant
-- Branch: main
-- Verified code and audit commit: 6b6bb4fe061fa3fc193c0afb6894960f25a91c40
-- Main branch protection: not enabled at the time of this check.
+The public application has no private bundle activation path. Public BM25 and
+reranking require exact approved corpus fields. Groq validates and reconstructs
+public evidence before client creation and also defaults off at its entry point.
+Private titles/text are excluded, including records with removed/forged labels.
+Stored page results are checked before rendering. Search/evidence display shows
+public attribution and license. Streamlit static serving is explicitly off.
 
-## Latest verified quality run
+Offline audit, strict train-only selection, input-bound review and checksum
+validation remain available as local tools. Private bundles now prohibit public
+display/external generation and cannot be written into the app or Git checkouts.
+No private embeddings/indexes or derived corpus downloads were produced.
 
-- GitHub Actions run: https://github.com/alan1421472611/savour-ai-recipe-assistant/actions/runs/46932878542
-- Tested code commit: 6b6bb4fe061fa3fc193c0afb6894960f25a91c40
-- Unit and app tests: 29 passed, 0 failed
-- Ruff lint: passed
-- Python syntax compilation: passed
-- Golden retrieval evaluation (13 manually labelled queries): Accuracy@1 = 1.00, Hit Rate@3 = 1.00, MRR@3 = 1.00
-- pip-audit: no known vulnerabilities found
-- GitHub Actions: checkout@v7 and setup-python@v7 completed without Node.js 20 deprecation warnings
+## Rights block
 
-## Automated scenarios covered
+School/course license evidence has not been supplied. All 165,045 school records
+remain private/offline and unavailable to the public app/Groq. Demonstration or
+non-commercial intent does not remove this block. Any later public school-data
+proposal needs actual hosting/display permission and a separate reviewed change.
 
-- Stopword removal and input validation
-- Colon-, dash-, and suffix-labelled course parsing
-- Comma-containing dish phrases and course-label word boundaries
-- Course-specific BM25 retrieval and strict category filtering
-- No cross-course fallback when a course has no evidence
-- Conservative classification of unknown recipes
-- Hybrid reranking and stopword-free matched terms
-- 13 golden query/title pairs across Starter, Main, and Dessert
-- Generated JSON schema contract
-- Rejection of fabricated, cross-course, malformed, and title-mismatched citations
-- No evidence means no invented dish
-- BM25 index cache reuse
-- Explicit opt-in required for public Groq generation, including a Streamlit form test proving a configured key is not used when opt-in is false
-- Streamlit app initial render without configured secrets
-- Streamlit form submission and retrieval without a Groq key
+The prior aggregate audit is retained without recipe text/titles. Its 76,127
+candidate count is not a public corpus count. This revision does not repeat the
+school-data audit or claim independent verification of its original attachment
+bytes. No held-out school-data relevance metrics are claimed.
 
-## Important deployment and external-service checks still outstanding
+## Validation contract
 
-- The latest Streamlit Community Cloud deployment has not been independently confirmed in a browser. The app URL could not be opened from this audit environment.
-- A live Groq request has not been made. No API key was supplied to this audit, and public generation is disabled by default.
-- Mobile visual and cross-browser layout checks remain manual.
-- The main branch is currently unprotected, so GitHub Actions checks are not enforced as required status checks. Enable branch protection / a ruleset in GitHub settings and require the Quality checks workflow before merging or pushing directly to main.
+CI runs the reviewed-file inventory, Ruff, compilation, the unit/application
+suite, 13 public-corpus development regression queries and pip-audit. Isolation
+tests cover a mistakenly configured private path, private title/text exclusion,
+5,000 injected private fixtures, forged license/split metadata, modified public
+text, default-off generation and mocked outbound evidence reconstruction.
+All data-pipeline tests use newly authored synthetic fixtures, not school CSVs.
 
-## Public demo scope
+See PR #5 checks for exact commit SHA, completed run links and final counts.
+Historical 46-test results on the old title-only design do not validate this
+revision. No real Groq call or user's key is needed for these checks. Dependency
+audit results apply only to the environment and time of the actual CI run.
 
-The hosted application uses 16 curated recipes embedded in the repository. It does not include the full 165,045-row coursework dataset.
+## Release status and remaining checks
 
-## Manual final acceptance
+Keep PR #5 draft/unmerged. This work does not merge or deploy. CI has no deployment
+step and does not upload data artifacts. Do not connect the draft branch to live
+auto-deployment before review. Source-controlled settings were reviewed; the
+existing Streamlit Cloud deployment branch, entry point, Python version, remote
+secrets, mounts/files and actual opt-in state have not been verified or changed.
+The prior chat reported an enabled cloud Groq switch; this PR does not confirm
+that it is currently off on the live service.
 
-1. Open https://savour-ai-recipe-assistant.streamlit.app/
-2. Wait for the latest GitHub commit to finish deploying, then refresh.
-3. Submit: "Starter: chicken soup; Main: Italian chicken pasta; Dessert: chocolate cake".
-4. Confirm evidence is grouped into Starter, Main, Dessert and the expected top results are:
-   - Starter: Classic Chicken Noodle Soup
-   - Main: Chicken Alfredo Pasta
-   - Dessert: Chocolate Fudge Cake
-5. Confirm a course with no match remains empty instead of receiving another course's recipe.
-6. Without GROQ_API_KEY, confirm retrieval works and the app explains configuration.
-7. With GROQ_API_KEY but GROQ_PUBLIC_DEMO_ENABLED=false, confirm no Groq request is made.
-8. Only if the owner intentionally accepts public quota use, set GROQ_PUBLIC_DEMO_ENABLED=true privately in Streamlit Secrets and verify one real Groq response. Check source IDs and exact dish titles before relying on generated summaries.
-9. Inspect the app at desktop and mobile widths.
+Still unverified: live cloud deployment of this revision, browser/mobile visual
+acceptance, real Groq output and provider-side quota settings. No claim is made
+that the live demo already contains these 24 records. Later deployment must
+confirm only approved public files are present and keep Groq disabled by default.

@@ -1,0 +1,199 @@
+{
+  "evaluation": "No metrics computed. Legacy golden queries are development regression checks only.",
+  "import_status": "blocked_pending_rights_review",
+  "limitations": [
+    "Same-title/body exclusion is conservative, not semantic near-duplicate detection.",
+    "No source identity, stable IDs, course labels or license can be recovered from these fields.",
+    "dev/test content must never enter retrieval, prompts, labels or tuning."
+  ],
+  "missing_metadata": [
+    "course",
+    "source_url",
+    "license",
+    "recipe_id",
+    "nutrition",
+    "allergens"
+  ],
+  "overlaps_unique_keys": {
+    "dev_test": {
+      "body": 0,
+      "content": 0,
+      "title": 106
+    },
+    "train_dev": {
+      "body": 0,
+      "content": 0,
+      "title": 554
+    },
+    "train_test": {
+      "body": 0,
+      "content": 0,
+      "title": 565
+    }
+  },
+  "schema_version": 1,
+  "selection": {
+    "eligible_train_rows": 76127,
+    "excluded": {
+      "heldout_overlap": 35071,
+      "within_train_duplicate": 51699
+    }
+  },
+  "splits": {
+    "dev": {
+      "bytes": 497520,
+      "columns": [
+        "Title",
+        "Ingredients",
+        "Recipe"
+      ],
+      "duplicates": {
+        "body": 0,
+        "content": 0,
+        "title": 91
+      },
+      "filename": "dev.csv",
+      "invalid_rows": 0,
+      "lengths": {
+        "ingredient_count": {
+          "max": 28,
+          "median": 7,
+          "min": 1
+        },
+        "step_count": {
+          "max": 41,
+          "median": 4,
+          "min": 1
+        },
+        "steps_chars": {
+          "max": 839,
+          "median": 197,
+          "min": 22
+        },
+        "title_chars": {
+          "max": 72,
+          "median": 17,
+          "min": 4
+        }
+      },
+      "missing_fields": {
+        "Ingredients": 0,
+        "Recipe": 0,
+        "Title": 0
+      },
+      "rejection_reasons": {},
+      "rows": 1065,
+      "sha256": "7919c6fd69ac6fc5781eccf6a75d2c3c6afe4b09a6d2799bc0b93f0c7958fb38",
+      "unique": {
+        "body": 1065,
+        "content": 1065,
+        "title": 974
+      },
+      "valid_rows": 1065
+    },
+    "test": {
+      "bytes": 494976,
+      "columns": [
+        "Title",
+        "Ingredients",
+        "Recipe"
+      ],
+      "duplicates": {
+        "body": 0,
+        "content": 0,
+        "title": 67
+      },
+      "filename": "test.csv",
+      "invalid_rows": 0,
+      "lengths": {
+        "ingredient_count": {
+          "max": 21,
+          "median": 7,
+          "min": 2
+        },
+        "step_count": {
+          "max": 32,
+          "median": 4,
+          "min": 1
+        },
+        "steps_chars": {
+          "max": 1005,
+          "median": 193,
+          "min": 19
+        },
+        "title_chars": {
+          "max": 66,
+          "median": 17,
+          "min": 3
+        }
+      },
+      "missing_fields": {
+        "Ingredients": 0,
+        "Recipe": 0,
+        "Title": 0
+      },
+      "rejection_reasons": {},
+      "rows": 1081,
+      "sha256": "9ae9a7eca023033c6e48c75e511931def23b33951ec578807bd46e030aba434c",
+      "unique": {
+        "body": 1081,
+        "content": 1081,
+        "title": 1014
+      },
+      "valid_rows": 1081
+    },
+    "train": {
+      "bytes": 75994139,
+      "columns": [
+        "Title",
+        "Ingredients",
+        "Recipe"
+      ],
+      "duplicates": {
+        "body": 0,
+        "content": 0,
+        "title": 85759
+      },
+      "filename": "train.csv",
+      "invalid_rows": 2,
+      "lengths": {
+        "ingredient_count": {
+          "max": 81,
+          "median": 7,
+          "min": 1
+        },
+        "step_count": {
+          "max": 50,
+          "median": 4,
+          "min": 1
+        },
+        "steps_chars": {
+          "max": 1637,
+          "median": 196,
+          "min": 14
+        },
+        "title_chars": {
+          "max": 109,
+          "median": 17,
+          "min": 3
+        }
+      },
+      "missing_fields": {
+        "Ingredients": 0,
+        "Recipe": 0,
+        "Title": 0
+      },
+      "rejection_reasons": {
+        "Ingredients:empty_or_non_list": 2
+      },
+      "rows": 162899,
+      "sha256": "51ebc13d520cdd1314ebc6abed0b45dd6be4d988fee4fbe9e6d8b7dd5a8e0902",
+      "unique": {
+        "body": 162897,
+        "content": 162897,
+        "title": 77140
+      },
+      "valid_rows": 162897
+    }
+  }
+}

@@ -1,4 +1,4 @@
-"""Small, deterministic retrieval evaluation over a manually labelled demo set."""
+"""Development regression checks. These queries are not a held-out benchmark."""
 import json
 
 from recipe_logic import retrieve_menu
@@ -63,6 +63,8 @@ def evaluate_golden_set(k=3):
 
     total = len(GOLDEN_CASES)
     report = {
+        "evaluation_type": "development_regression_only",
+        "heldout_dataset_metrics": False,
         "queries": total,
         "accuracy_at_1": hits_at_1 / total,
         "hit_rate_at_k": hits_at_k / total,
@@ -78,3 +80,4 @@ if __name__ == "__main__":
     print(json.dumps(report, indent=2))
     if report["accuracy_at_1"] < 1.0:
         raise SystemExit(1)
+
