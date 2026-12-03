@@ -40,7 +40,8 @@ deployed record count. No fabricated license or placeholder grant is accepted.
   tested code commit `d62117c89072fcd916993a88e66375861d4f6e46`.
 - The first local dependency download failed a checksum check. A fresh download
   with integrity checks retained succeeded. Local Ruff and compilation PASS;
-  the authoritative full-suite result above is the completed Linux CI run.
+  the five Windows page/privacy tests also PASS with normal local permissions
+  after a restricted run stalled. The completed Linux CI is the full-suite result.
 
 ## Deployment review
 
@@ -58,3 +59,4 @@ Code can be reviewed independently. Keep the CSV import disabled until source
 terms are verified. Do not claim that the live site has been expanded or that
 this dataset achieved measured retrieval accuracy. Future held-out evaluation
 needs independent labels and isolation of dev/test's 106 shared titles.
+
