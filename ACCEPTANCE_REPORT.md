@@ -45,17 +45,40 @@ Historical 46-test results on the old title-only design do not validate this
 revision. No real Groq call or user's key is needed for these checks. Dependency
 audit results apply only to the environment and time of the actual CI run.
 
-## Release status and remaining checks
+## Live deployment verification — 2026-12-03
 
-Keep PR #5 draft/unmerged. This work does not merge or deploy. CI has no deployment
-step and does not upload data artifacts. Do not connect the draft branch to live
-auto-deployment before review. Source-controlled settings were reviewed; the
-existing Streamlit Cloud deployment branch, entry point, Python version, remote
-secrets, mounts/files and actual opt-in state have not been verified or changed.
-The prior chat reported an enabled cloud Groq switch; this PR does not confirm
-that it is currently off on the live service.
+PR #5 is merged at `a28f837e204c52d51a1e6ecabd191fe9ff3cd5d0`.
+[Post-merge CI passed](https://github.com/alan1421472611/savour-ai-recipe-assistant/actions/runs/47058225450).
+The public demo runs from `alan1421472611/savour-ai-recipe-assistant/main/app.py`:
+https://savour-ai-recipe-assistant.streamlit.app/
 
-Still unverified: live cloud deployment of this revision, browser/mobile visual
-acceptance, real Groq output and provider-side quota settings. No claim is made
-that the live demo already contains these 24 records. Later deployment must
-confirm only approved public files are present and keep Groq disabled by default.
+The owner completed sign-in. The cloud application was already running the
+24-record revision, but sharing was private and Groq's opt-in was true.
+Public sharing was enabled and its saved checked state re-opened/verified.
+Python was changed from 3.14 to the CI-matching 3.12 and confirmed saved.
+Only GROQ_PUBLIC_DEMO_ENABLED was changed from true to false in the existing
+settings; the API credential was preserved and never output or configured.
+Subsequent menu submissions explicitly displayed generation disabled.
+
+Live browser checks:
+- All 24 unique public recipe titles were individually searched and found.
+- Standard soup/chicken-pasta/chocolate-cake retrieval returned correct courses.
+- Pea Mint Cups / Smoky Lentil Peppers / Coconut Mango Cups returned as the
+  respective Starter/Main/Dessert evidence.
+- A requested anchovy-pizza dessert returned no dessert evidence, without
+  substituting a Starter or Main.
+- A synthetic unmatched search returned the no-evidence message.
+- A two-character brief was rejected with the minimum-length message.
+- Sample expanded recipes showed public preparation text, course and CC0
+  attribution; the About page states that school data is unavailable to the app
+  and Groq.
+- A visual check found excessive metric-card wrapping in a narrow browser pane.
+  Cards were changed to a responsive grid; the follow-up commit's CI and live
+  visual check are recorded in PR #5.
+
+The 24 title checks establish live search availability, not independent
+retrieval relevance or cooking quality. No real Groq API generation was run.
+The school data was not read, re-audited, uploaded or deployed in this work.
+Cloud administrative filesystem/mount inventory and mobile-device acceptance
+were not independently audited. Code isolation remains covered by the 57-test
+CI suite; only public original content is present in the reviewed repository.

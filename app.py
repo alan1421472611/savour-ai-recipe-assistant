@@ -1,4 +1,5 @@
 import os
+from html import escape
 
 import streamlit as st
 from generation import generate_grounded_menu
@@ -45,7 +46,9 @@ st.markdown(
 .stApp{background:#fbfcfa;color:#17231f}.main .block-container{max-width:1180px;padding-top:1.5rem;padding-bottom:3rem}
 [data-testid="stSidebar"]{background:#f2f6ef}.hero{background:#17231f;border-radius:22px;padding:34px;color:white;margin:10px 0 22px}
 .hero h1{font-family:'Playfair Display',serif;color:white;font-size:2.7rem;margin:0}.hero p{color:#d6dfd8;max-width:680px}
-.metric{background:white;border:1px solid #e7ece7;border-radius:14px;padding:15px}.muted{color:#718078}
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px;margin-bottom:18px}
+.metric{background:white;border:1px solid #e7ece7;border-radius:14px;padding:15px;min-width:0}
+.metric h3{font-size:1.15rem;line-height:1.4;overflow-wrap:anywhere;word-break:normal;margin-top:8px}.muted{color:#718078}
 .stButton>button[kind="primary"]{background:#d8f36a;color:#17231f;border:0;border-radius:10px;font-weight:700}
 </style>
 """,
@@ -72,18 +75,19 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-c1, c2, c3, c4 = st.columns(4)
-for col, label, value in [
-    (c1, "Recipe records", str(len(RECIPES))),
-    (c2, "First-stage retrieval", "Course-filtered BM25"),
-    (c3, "Second-stage ranker", "Hybrid lexical"),
-    (c4, "LLM", get_groq_model()),
-]:
-    with col:
-        st.markdown(
-            f'<div class="metric"><div class="muted">{label}</div><h3>{value}</h3></div>',
-            unsafe_allow_html=True,
-        )
+metrics = [
+    ("Recipe records", str(len(RECIPES))),
+    ("First-stage retrieval", "Course-filtered BM25"),
+    ("Second-stage ranker", "Hybrid lexical"),
+    ("LLM", get_groq_model()),
+]
+st.markdown(
+    '<div class="metric-grid">' + "".join(
+        f'<div class="metric"><div class="muted">{escape(label)}</div><h3>{escape(value)}</h3></div>'
+        for label, value in metrics
+    ) + "</div>",
+    unsafe_allow_html=True,
+)
 
 tab1, tab2, tab3, tab4 = st.tabs(["✨ Menu Studio", "↗ How it works", "ⓘ About this MVP", "Recipe search"])
 

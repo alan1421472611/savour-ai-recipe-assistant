@@ -78,12 +78,23 @@ remote corpus fetches, uploads, private mounts or ingestion startup commands.
 Only reviewed repository files may be present on the public host; ignore rules
 are an additional guard, not permission to upload private files.
 
-Keep PR #5 draft and unmerged while reviewing. This task does not merge or
-deploy. Do not connect the draft branch to a live auto-deploy service. CI is
-read-only and contains no deployment step, credentials or artifacts containing
-corpus data. A later release must verify the actual cloud branch, entry point,
-Python version, files/mounts, static setting and Groq opt-in. Remote Streamlit
-settings and existing secrets are not changed or verified by this PR.
+PR #5 was merged with user authorization on 2026-12-03. The live public demo is
+[available here](https://savour-ai-recipe-assistant.streamlit.app/). Streamlit
+was verified to track `main/app.py`; its Python setting is now 3.12. The app's
+public-sharing switch was enabled and confirmed saved. The previously enabled
+Groq switch was changed to false, preserving the existing API credential.
+Runtime menu submissions display the disabled-generation message.
+
+Live checks found all 24 original recipe titles through individual searches,
+verified standard and newly added three-course combinations, checked a missing
+dessert without cross-course substitution, and checked no-result/short-input
+messages. Sample expanded recipes display original text and CC0 attribution.
+School data remains local/offline; no private data was uploaded. See
+ACCEPTANCE_REPORT.md and PR #5 for detailed validation and CI links.
+
+The top metric cards use a responsive grid so a narrow browser pane does not
+squeeze each label/value into a tall column. CI has no deployment or data
+artifact-upload step; Streamlit follows the approved main branch.
 
 Limitations: small English corpus; no nutrition/allergen guarantees, no user
 accounts or saved history, no global authentication/rate limiting for optional
