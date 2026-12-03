@@ -140,10 +140,14 @@ def _validate_top_k(top_k):
 @lru_cache(maxsize=4)
 def _build_bm25_index(course):
     """Build immutable-per-process BM25 statistics once per corpus/course."""
+    return _make_bm25_index(course, RECIPES)
+
+
+def _make_bm25_index(course, recipes):
     if course is not None and course not in COURSES:
         raise ValueError(f"course must be one of {COURSES}.")
     corpus = tuple(
-        public_recipe_copy(recipe) for recipe in RECIPES
+        public_recipe_copy(recipe) for recipe in recipes
         if is_public_recipe(recipe) and (course is None or classify_recipe(recipe) == course)
     )
     frequencies = tuple(
@@ -174,7 +178,7 @@ def bm25_index_cache_info():
     """Expose cache counters for diagnostics and deterministic tests."""
     return _build_bm25_index.cache_info()
 
-def bm25_search(query, top_k=12, course=None):
+def bm25_search(query, top_k=12, course=None, *, catalog=None):
     """BM25 over the full corpus or a strictly filtered, cached course corpus."""
     _validate_top_k(top_k)
     if course is not None and course not in COURSES:
@@ -183,7 +187,8 @@ def bm25_search(query, top_k=12, course=None):
     if not query_terms:
         return []
 
-    corpus, frequencies, avgdl, document_frequency, postings, lengths = _build_bm25_index(course)
+    index = _build_bm25_index(course) if catalog is None else _make_bm25_index(course, catalog)
+    corpus, frequencies, avgdl, document_frequency, postings, lengths = index
     if not corpus:
         return []
 
@@ -270,7 +275,7 @@ def hybrid_rerank(query, candidates, course, top_k=3):
     )
     return ranked[:top_k], time.perf_counter() - started
 
-def retrieve_menu(prompt, candidates_per_course=12, final_per_course=3):
+def retrieve_menu(prompt, candidates_per_course=12, final_per_course=3, *, catalog=None):
     """Retrieve and rerank independent, strictly course-filtered evidence pools."""
     valid, message = validate_prompt(prompt)
     if not valid:
@@ -290,6 +295,7 @@ def retrieve_menu(prompt, candidates_per_course=12, final_per_course=3):
             query,
             top_k=candidates_per_course,
             course=course,
+            **({"catalog": catalog} if catalog is not None else {}),
         )
         query_latency += time.perf_counter() - started
 

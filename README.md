@@ -100,3 +100,33 @@ Limitations: small English corpus; no nutrition/allergen guarantees, no user
 accounts or saved history, no global authentication/rate limiting for optional
 Groq usage. Citation validation does not verify every generated summary claim.
 Check ingredients and safe cooking guidance before preparing any dish.
+
+## Optional private PostgreSQL catalog
+
+The deployed app can retrieve its **24 project-original recipes** from a
+dedicated PostgreSQL database. School CSVs, their derivatives, and credentials
+must never be copied into the database or committed. The seeder has no CSV input.
+
+1. Create a dedicated database with PostgreSQL over certificate-verified TLS.
+2. Set `SAVOUR_SEED_DB_URL` in your private environment using the database
+   owner credential, then run `python postgres_catalog.py`. It seeds only the
+   checked-in approved catalog, verifies all rows in one transaction, and can
+   be safely rerun. It does not overwrite unexpected or changed rows.
+3. Create a separate LOGIN role for the app. As the database owner, grant that
+   role `USAGE` on schema `savour_demo` and `SELECT` on table
+   `savour_demo.recipes`; do not grant writes or membership in the owner role.
+4. Set `SAVOUR_RECIPE_DB_URL` privately in Streamlit App settings → Secrets
+   with the read-only connection URL. Do not paste the URL into a chat or PR.
+   Submit a menu brief and a recipe search. The app rejects any database
+   snapshot that does not exactly match the approved catalog.
+5. With no database URL configured, the app continues using the checked-in
+   catalog. With a database URL configured, a connection or validation error
+   stops retrieval with a generic message instead of silently using stale or
+   unapproved data. Remove the setting to return to bundled mode.
+
+Neon reads use its certificate-verified HTTPS SQL endpoint; other PostgreSQL
+hosts use a certificate-verified PostgreSQL connection.
+
+The PostgreSQL snapshot is cached for up to 60 seconds per app instance. Search
+and reranking still run in Python; database storage does not change the scoring
+algorithm or enable Groq.

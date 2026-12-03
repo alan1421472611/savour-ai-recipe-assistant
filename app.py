@@ -3,6 +3,7 @@ from html import escape
 
 import streamlit as st
 from generation import generate_grounded_menu
+from postgres_catalog import load_catalog
 from public_corpus import is_public_recipe
 
 from recipe_logic import (
@@ -37,6 +38,21 @@ def get_groq_model():
     configured = get_secret("GROQ_MODEL", DEFAULT_GROQ_MODEL)
     return DEFAULT_GROQ_MODEL if configured in DEPRECATED_GROQ_MODELS else configured
 
+
+
+@st.cache_data(ttl=60, max_entries=2, show_spinner=False)
+def load_cloud_catalog(dsn):
+    return load_catalog(dsn)
+
+
+catalog_dsn = get_secret("SAVOUR_RECIPE_DB_URL")
+catalog = None
+if catalog_dsn:
+    try:
+        catalog = load_cloud_catalog(catalog_dsn)
+    except Exception:
+        st.error("The approved recipe database is unavailable. Please try again later.")
+        st.stop()
 
 
 st.markdown(
@@ -76,7 +92,7 @@ st.markdown(
 )
 
 metrics = [
-    ("Recipe records", str(len(RECIPES))),
+    ("Recipe records", str(len(RECIPES if catalog is None else catalog))),
     ("First-stage retrieval", "Course-filtered BM25"),
     ("Second-stage ranker", "Hybrid lexical"),
     ("LLM", get_groq_model()),
@@ -126,6 +142,7 @@ with tab1:
                         prompt,
                         candidates_per_course=candidates_per_course,
                         final_per_course=final_per_course,
+                        **({"catalog": catalog} if catalog is not None else {}),
                     )
 
                 generated = None
@@ -284,7 +301,7 @@ with tab4:
         query = st.text_input("Ingredients or dish", max_chars=240)
         search_submitted = st.form_submit_button("Search recipes")
     if search_submitted and query.strip():
-        matches = bm25_search(query, top_k=10)
+        matches = bm25_search(query, top_k=10, catalog=catalog)
         if not matches:
             st.info("No matching recipe evidence was found.")
         for item in matches:
