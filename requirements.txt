@@ -1,2 +1,2 @@
-streamlit>=1.36,<2
+streamlit>=1.68.0,<2
 openai>=1.40,<3
